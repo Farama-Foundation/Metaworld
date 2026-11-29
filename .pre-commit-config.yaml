@@ -2,7 +2,7 @@
 # See https://pre-commit.com/hooks.html for more hooks
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
-    rev: v4.4.0
+    rev: v6.0.0
     hooks:
       - id: check-symlinks
       - id: destroyed-symlinks
@@ -18,14 +18,14 @@ repos:
       - id: detect-private-key
       - id: debug-statements
   - repo: https://github.com/codespell-project/codespell
-    rev: v2.2.4
+    rev: v2.4.3
     hooks:
       - id: codespell
         exclude: metaworld/envs/assets_updated/sawyer_xyz/dm_control_pick_place.ipynb
 #        args:
 #          - --ignore-words-list==
   - repo: https://github.com/PyCQA/flake8
-    rev: 6.0.0
+    rev: 7.5.0
     hooks:
       - id: flake8
         args:
@@ -36,25 +36,25 @@ repos:
           - --show-source
           - --statistics
   - repo: https://github.com/asottile/pyupgrade
-    rev: v3.3.2
+    rev: v3.22.0
     hooks:
       - id: pyupgrade
         args: ["--py38-plus"]
   - repo: https://github.com/PyCQA/isort
-    rev: 5.12.0
+    rev: 10.0.0b3
     hooks:
       - id: isort
   - repo: https://github.com/python/black
-    rev: 23.3.0
+    rev: 26.10.1
     hooks:
       - id: black
   - repo: https://github.com/pre-commit/mirrors-mypy
-    rev: "v1.6.1"
+    rev: "v2.4.1"
     hooks:
       - id: mypy
         exclude: docs/
         args: [--ignore-missing-imports]
-        additional_dependencies: [numpy==1.26.1]
+        additional_dependencies: ["numpy>=2,<3"]
 #  - repo: https://github.com/pycqa/pydocstyle
 #    rev: 6.3.0
 #    hooks:
