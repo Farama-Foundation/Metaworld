@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Test script for profiling average memory footprint."""
+
 import memory_profiler
 
 from metaworld.envs.env_dict import ALL_V3_ENVIRONMENTS

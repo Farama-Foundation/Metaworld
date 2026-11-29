@@ -5,9 +5,8 @@ from __future__ import annotations
 
 import re
 from collections import OrderedDict
-from typing import Dict, List, Literal
+from typing import Dict, List, Literal, Sequence, Union
 from typing import OrderedDict as Typing_OrderedDict
-from typing import Sequence, Union
 
 import numpy as np
 from typing_extensions import TypeAlias

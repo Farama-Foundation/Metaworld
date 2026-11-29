@@ -188,9 +188,11 @@ class SawyerBinPickingEnvV3(SawyerXYZEnv):
             # position and (2) the desired final position
             floor = min(
                 [
-                    0.02 * np.log(radius - threshold) + 0.2
-                    if radius > threshold
-                    else 0.0
+                    (
+                        0.02 * np.log(radius - threshold) + 0.2
+                        if radius > threshold
+                        else 0.0
+                    )
                     for radius in radii
                 ]
             )

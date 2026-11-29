@@ -468,7 +468,7 @@ def make_mt_envs(
     benchmark: Benchmark
     if name in ALL_V3_ENVIRONMENTS.keys():
         benchmark = MT1(name, seed=seed)
-        tasks = [task for task in benchmark.train_tasks]
+        tasks = [*benchmark.train_tasks]
         return _init_each_env(  # type: ignore[misc]
             env_cls=benchmark.train_classes[name],
             tasks=tasks,
@@ -608,8 +608,9 @@ def register_mw_envs() -> None:
     def _mt_bench_vector_entry_point(
         mt_bench: str,
         vector_strategy: Literal["sync", "async"],
-        autoreset_mode: gym.vector.AutoresetMode
-        | str = gym.vector.AutoresetMode.SAME_STEP,
+        autoreset_mode: (
+            gym.vector.AutoresetMode | str
+        ) = gym.vector.AutoresetMode.SAME_STEP,
         seed=None,
         use_one_hot=False,
         num_envs=None,
@@ -632,8 +633,9 @@ def register_mw_envs() -> None:
         ml_bench: str,
         split: Literal["train", "test"],
         vector_strategy: Literal["sync", "async"],
-        autoreset_mode: gym.vector.AutoresetMode
-        | str = gym.vector.AutoresetMode.SAME_STEP,
+        autoreset_mode: (
+            gym.vector.AutoresetMode | str
+        ) = gym.vector.AutoresetMode.SAME_STEP,
         total_tasks_per_cls: int | None = None,
         seed: int | None = None,
         meta_batch_size: int = 20,
@@ -696,9 +698,11 @@ def register_mw_envs() -> None:
     register(
         id="Meta-World/goal_observable",
         entry_point=lambda env_name, seed: ALL_V3_ENVIRONMENTS_GOAL_OBSERVABLE[
-            env_name + "-goal-observable"
-            if "-goal-observable" not in env_name
-            else env_name
+            (
+                env_name + "-goal-observable"
+                if "-goal-observable" not in env_name
+                else env_name
+            )
         ](  # type: ignore
             seed=seed
         ),
@@ -742,8 +746,9 @@ def register_mw_envs() -> None:
         vector_strategy: str,
         envs_list: list[str],
         seed=None,
-        autoreset_mode: gym.vector.AutoresetMode
-        | str = gym.vector.AutoresetMode.SAME_STEP,
+        autoreset_mode: (
+            gym.vector.AutoresetMode | str
+        ) = gym.vector.AutoresetMode.SAME_STEP,
         use_one_hot: bool = False,
         num_envs=None,
         **lamb_kwargs,
@@ -785,8 +790,9 @@ def register_mw_envs() -> None:
         vector_strategy: str,
         train_envs: list[str],
         test_envs: list[str],
-        autoreset_mode: gym.vector.AutoresetMode
-        | str = gym.vector.AutoresetMode.SAME_STEP,
+        autoreset_mode: (
+            gym.vector.AutoresetMode | str
+        ) = gym.vector.AutoresetMode.SAME_STEP,
         total_tasks_per_cls: int | None = None,
         meta_batch_size: int = 20,
         seed=None,

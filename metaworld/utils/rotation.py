@@ -29,6 +29,7 @@
 Many methods borrow heavily or entirely from transforms3d: https://github.com/matthew-brett/transforms3d
 They have mostly been modified to support batched operations.
 """
+
 from __future__ import annotations
 
 import itertools
@@ -48,7 +49,7 @@ Conventions
     - All functions accept batches as well as individual rotations
     - All rotation conventions match respective MuJoCo defaults
     - All angles are in radians
-    - Matricies follow LR convention
+    - matrices follow LR convention
     - Euler Angles are all relative with 'xyz' axes ordering
     - See specific representation for more information
 Representations
@@ -95,7 +96,7 @@ TODO / Missing
     - More representations (SO3, etc)
     - Random sampling (e.g. sample uniform random rotation)
     - Performance benchmarks/measurements
-    - (Maybe) define everything as to/from matricies, for simplicity
+    - (Maybe) define everything as to/from matrices, for simplicity
 """
 
 # For testing whether a number is close to zero
