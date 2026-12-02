@@ -49,10 +49,30 @@ def evaluation(
     agent: Agent,
     eval_envs: gym.vector.SyncVectorEnv | gym.vector.AsyncVectorEnv,
     num_episodes: int = 50,
+    *,
+    iterate_goals: bool = True,
 ) -> tuple[float, float, dict[str, float], dict[str, list[float]]]:
-    terminate_on_success = np.all(eval_envs.get_attr("terminate_on_success")).item()
-    eval_envs.call("toggle_terminate_on_success", True)
+    """Evaluate one episode per goal, cycling if more episodes are requested.
 
+    Set `iterate_goals=False` to keep the environments' configured task sampling.
+    """
+    terminate_on_success = eval_envs.get_attr("terminate_on_success")
+    eval_envs.call("toggle_terminate_on_success", True)
+    if iterate_goals:
+        eval_envs.set_attr("evaluation_task_index", 0)
+    try:
+        return _evaluate_episodes(agent, eval_envs, num_episodes)
+    finally:
+        if iterate_goals:
+            eval_envs.set_attr("evaluation_task_index", None)
+        eval_envs.set_attr("terminate_on_success", terminate_on_success)
+
+
+def _evaluate_episodes(
+    agent: Agent,
+    eval_envs: gym.vector.SyncVectorEnv | gym.vector.AsyncVectorEnv,
+    num_episodes: int,
+) -> tuple[float, float, dict[str, float], dict[str, list[float]]]:
     obs: npt.NDArray[np.float64]
     obs, _ = eval_envs.reset()
     agent.reset(np.ones(eval_envs.num_envs, dtype=np.bool_))
@@ -92,8 +112,6 @@ def evaluation(
     }
     mean_success_rate = np.mean(list(success_rate_per_task.values()))
     mean_returns = np.mean(list(episodic_returns.values()))
-
-    eval_envs.call("toggle_terminate_on_success", terminate_on_success)
 
     return (
         float(mean_success_rate),
@@ -151,7 +169,7 @@ def metalearning_evaluation(
 
         # Evaluation
         mean_success_rate, mean_return, _success_rate_per_task, _ = evaluation(
-            agent, eval_envs, evaluation_episodes
+            agent, eval_envs, evaluation_episodes, iterate_goals=False
         )
         total_mean_success_rate += mean_success_rate
         total_mean_return += mean_return
