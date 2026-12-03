@@ -33,3 +33,27 @@ def test_policy(env_name):
                 completed += 1
                 break
     assert (float(completed) / 50) >= 0.80
+
+
+def test_hand_insert_v1_reports_success_at_goal():
+    env_name = "hand-insert-v3"
+    seed = 42
+    benchmark = MT1(env_name, seed=seed)
+    policy = ENV_POLICY_MAP[env_name]()
+
+    with benchmark.train_classes[env_name](reward_function_version="v1") as env:
+        env.seed(seed)
+        env.set_task(benchmark.train_tasks[0])
+        obs, _ = env.reset()
+
+        for _ in range(env.max_path_length):
+            obs, _, _, _, info = env.step(policy.get_action(obs))
+            distance = np.linalg.norm(obs[4:7] - obs[-3:])
+            if distance <= env.TARGET_RADIUS:
+                assert info["success"]
+                assert info["obj_to_target"] == pytest.approx(distance)
+                return
+
+            assert not info["success"]
+
+        pytest.fail("The scripted policy did not bring the object to its goal")
