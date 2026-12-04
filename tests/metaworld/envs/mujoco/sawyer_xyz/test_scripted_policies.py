@@ -17,7 +17,7 @@ def test_policy(env_name, reward_version):
     np.random.random(SEED)
 
     mt1 = MT1(env_name, seed=SEED)
-    env = mt1.train_classes[env_name]()
+    env = mt1.train_classes[env_name](reward_function_version=reward_version)
     env.seed(SEED)
     p = ENV_POLICY_MAP[env_name]()
     completed = 0
