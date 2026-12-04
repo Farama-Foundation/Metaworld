@@ -83,9 +83,82 @@ class RemovePartialObservabilityWrapper(gym.vector.VectorWrapper):
         return super().step(actions)
 
 
+def test_evaluation_visits_each_goal():
+    envs = gym.make_vec(
+        "Meta-World/custom-mt-envs",
+        envs_list=["reach-v3", "push-v3"],
+        vector_strategy="sync",
+        max_episode_steps=1,
+        seed=42,
+    )
+    goals = []
+
+    class RecordingAgent(ScriptedPolicyAgent):
+        def eval_action(self, observations):
+            goals.append(observations[:, -3:].copy())
+            return super().eval_action(observations)
+
+    try:
+        agent = RecordingAgent(envs)
+        for episodes in (50, 51):
+            goals.clear()
+            _, _, _, returns = evaluation.evaluation(agent, envs, episodes)
+            assert all(len(r) == episodes for r in returns.values())
+            for env_goals in np.swapaxes(goals, 0, 1):
+                assert len(np.unique(env_goals, axis=0)) == 50
+        np.testing.assert_array_equal(goals[0], goals[-1])
+
+        goals.clear()
+        evaluation.evaluation(agent, envs, iterate_goals=False)
+        for env_goals in np.swapaxes(goals, 0, 1):
+            assert len(np.unique(env_goals, axis=0)) < 50
+    finally:
+        envs.close()
+
+
+def test_metalearning_keeps_the_adaptation_goal():
+    envs = gym.make_vec(
+        "Meta-World/ML1-test",
+        env_name="reach-v3",
+        meta_batch_size=1,
+        max_episode_steps=1,
+        seed=42,
+    )
+    adaptation_goals = []
+    evaluation_goals = []
+
+    class RecordingAgent(ScriptedPolicyAgent):
+        def adapt_action(self, observations):
+            adaptation_goals.append(envs.get_attr("_last_rand_vec")[0].copy())
+            return super().adapt_action(observations)
+
+        def eval_action(self, observations):
+            evaluation_goals.append(envs.get_attr("_last_rand_vec")[0].copy())
+            return super().eval_action(observations)
+
+    try:
+        envs.reset()
+        initial_goals = envs.get_attr("_last_rand_vec")
+        envs.reset()
+        np.testing.assert_array_equal(initial_goals, envs.get_attr("_last_rand_vec"))
+
+        evaluation.metalearning_evaluation(
+            RecordingAgent(envs),
+            envs,
+            num_evals=2,
+            adaptation_episodes=1,
+            evaluation_episodes=2,
+        )
+        assert len(np.unique(adaptation_goals, axis=0)) == 2
+        np.testing.assert_array_equal(
+            evaluation_goals, np.repeat(adaptation_goals, 2, axis=0)
+        )
+    finally:
+        envs.close()
+
+
 def test_evaluation():
     SEED = 42
-    max_episode_steps = 300  # To speed up the test
     num_episodes = 50
 
     random.seed(SEED)
@@ -93,7 +166,6 @@ def test_evaluation():
     envs = gym.make_vec(
         "Meta-World/MT50",
         seed=SEED,
-        max_episode_steps=max_episode_steps,
         vector_strategy="async",
     )
     try:
