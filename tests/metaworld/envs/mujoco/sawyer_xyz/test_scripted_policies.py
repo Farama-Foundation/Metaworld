@@ -6,7 +6,9 @@ import pytest
 from metaworld import MT1
 from metaworld.policies import ENV_POLICY_MAP
 
+
 REWARD_VERSIONS = ["v1", "v2"]  # replace with your actual values
+
 
 @pytest.mark.parametrize("reward_version", REWARD_VERSIONS)
 @pytest.mark.parametrize("env_name", MT1.ENV_NAMES)
