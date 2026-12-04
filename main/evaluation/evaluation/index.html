@@ -416,12 +416,12 @@ The meta batch sizes and num evals values are suggestions and can be thought of 
 </section>
 <section id="utility-outputs">
 <h3>Utility outputs<a class="headerlink" href="#utility-outputs" title="Link to this heading">¶</a></h3>
-<p>The evaluation utilities output multiple items, not just the overall success rate. Specifically, they return a tuple of three items:</p>
+<p>The evaluation utilities output multiple items, not just the overall success rate. Specifically, they return the following outputs:</p>
 <ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">mean_success_rate</span></code>: the aforementioned success rate. This is a float scalar.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">mean_returns</span></code>: the returns achieved during evaluation averaged across all goal positions / tasks. This is a float scalar.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">mean_success_rate</span></code>: the aforementioned success rate. This is a float scalar. Each evaluated goal / episode has equal weight; this is not an unweighted average of <code class="docutils literal notranslate"><span class="pre">success_rate_per_task</span></code> when tasks have different numbers of environments.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">mean_returns</span></code>: the returns achieved during evaluation averaged across all goal positions / tasks, with the same episode weighting as <code class="docutils literal notranslate"><span class="pre">mean_success_rate</span></code>. This is a float scalar.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">success_rate_per_task</span></code>: the success rate achieved for each task evaluated. This is a dictionary keyed by the task name as a string and a float scalar as a value. This scalar is the success rate averaged across goal positions for the given task.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">returns_per_task</span></code>: the returns achieved for each task evaluated. This is a dictionary keyed by the task name as a string and a float scalar as a value. This scalar is the returns averaged across goal positions for the given task.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">episodic_returns</span></code> (from <code class="docutils literal notranslate"><span class="pre">evaluation</span></code> only): a dictionary keyed by task name, containing a list of episode returns. Each environment contributes its first <code class="docutils literal notranslate"><span class="pre">num_episodes</span></code> returns, grouped in environment order and then episode order. A task with <code class="docutils literal notranslate"><span class="pre">k</span></code> environments therefore has <code class="docutils literal notranslate"><span class="pre">k</span> <span class="pre">*</span> <span class="pre">num_episodes</span></code> entries. <code class="docutils literal notranslate"><span class="pre">metalearning_evaluation</span></code> returns only the first three outputs above.</p></li>
 </ul>
 </section>
 <section id="other-assumptions">
