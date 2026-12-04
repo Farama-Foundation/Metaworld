@@ -4,8 +4,9 @@ firstpage:
 lastpage:
 ---
 
-```{project-logo} _static/metaworld-text.png
+```{project-logo} _static/metaworld-text-transparent.png
 :alt: Metaworld Logo
+:class: farama-black-logo-invert
 ```
 
 ```{project-heading}
