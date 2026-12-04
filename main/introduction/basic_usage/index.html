@@ -302,6 +302,36 @@ In the MT10 and MT50 benchmarks, the observations returned by the benchmark will
 <p>The ML1, ML10, and ML45 benchmarks are 3 meta-reinforcement learning benchmarks available in Meta-World. The ML1 benchmark can be used with any of the 50 tasks available in Meta-World.
 The ML1 benchmark tests for few-shot adaptation to goal variations within a single task. The ML10 and ML45 both test few-shot adaptation to new tasks. ML10 comprises 10 train tasks with 5 test tasks, while ML45 comprises of 45 training tasks with 5 test tasks.</p>
 </section>
+<section id="continual-world-benchmarks">
+<h3>Continual World Benchmarks<a class="headerlink" href="#continual-world-benchmarks" title="Link to this heading">¶</a></h3>
+<p>CW10 runs the original ten-task Continual World sequence on Meta-World v3 tasks. CW20 repeats that sequence. Because these are v3 tasks, results are not directly comparable to the original v1 benchmark scores. The environment contains one vector environment per task phase and applies actions only to the active phase. <code class="docutils literal notranslate"><span class="pre">steps_per_task</span></code> counts vector steps; with <code class="docutils literal notranslate"><span class="pre">num_envs=4</span></code>, each task contributes <code class="docutils literal notranslate"><span class="pre">4</span> <span class="pre">*</span> <span class="pre">steps_per_task</span></code> transitions.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">gymnasium</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">gym</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">metaworld</span>
+
+<span class="n">envs</span> <span class="o">=</span> <span class="n">gym</span><span class="o">.</span><span class="n">make_vec</span><span class="p">(</span>
+    <span class="s1">'Meta-World/CW10'</span><span class="p">,</span>
+    <span class="n">num_envs</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
+    <span class="n">steps_per_task</span><span class="o">=</span><span class="mi">1_000_000</span><span class="p">,</span>
+    <span class="n">seed</span><span class="o">=</span><span class="mi">42</span><span class="p">,</span>
+    <span class="n">vector_strategy</span><span class="o">=</span><span class="s1">'sync'</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">obs</span><span class="p">,</span> <span class="n">info</span> <span class="o">=</span> <span class="n">envs</span><span class="o">.</span><span class="n">reset</span><span class="p">(</span><span class="n">seed</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span>
+
+<span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">10</span> <span class="o">*</span> <span class="mi">1_000_000</span><span class="p">):</span>
+    <span class="n">actions</span> <span class="o">=</span> <span class="n">envs</span><span class="o">.</span><span class="n">action_space</span><span class="o">.</span><span class="n">sample</span><span class="p">()</span>
+    <span class="n">obs</span><span class="p">,</span> <span class="n">rewards</span><span class="p">,</span> <span class="n">terminated</span><span class="p">,</span> <span class="n">truncated</span><span class="p">,</span> <span class="n">info</span> <span class="o">=</span> <span class="n">envs</span><span class="o">.</span><span class="n">step</span><span class="p">(</span><span class="n">actions</span><span class="p">)</span>
+    <span class="k">if</span> <span class="s1">'final_obs'</span> <span class="ow">in</span> <span class="n">info</span><span class="p">:</span>
+        <span class="c1"># At a task boundary, obs and reset info belong to the next task.</span>
+        <span class="c1"># final_obs/final_info describe the last transition of the old task.</span>
+        <span class="n">terminal_obs</span> <span class="o">=</span> <span class="n">info</span><span class="p">[</span><span class="s1">'final_obs'</span><span class="p">]</span>
+    <span class="k">if</span> <span class="s1">'sequence_complete'</span> <span class="ow">in</span> <span class="n">info</span><span class="p">:</span>
+        <span class="k">break</span>
+
+<span class="n">envs</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+</pre></div>
+</div>
+<p>Task identity is appended to observations as a one-hot vector by default (<code class="docutils literal notranslate"><span class="pre">use_one_hot=False</span></code> disables it). The current sequence position is also available in <code class="docutils literal notranslate"><span class="pre">info['task_idx']</span></code>. At a task boundary, every lane is truncated and the wrapper uses Gymnasium’s same-step autoreset convention: <code class="docutils literal notranslate"><span class="pre">obs</span></code> and ordinary reset information come from the next task, while <code class="docutils literal notranslate"><span class="pre">final_obs</span></code> and <code class="docutils literal notranslate"><span class="pre">final_info</span></code> retain the preceding task’s last transition. An explicit <code class="docutils literal notranslate"><span class="pre">reset()</span></code> during a sequence resets the active task without restarting its step budget. After the final task, <code class="docutils literal notranslate"><span class="pre">obs</span></code> and ordinary info come from a reset of that final task, while <code class="docutils literal notranslate"><span class="pre">final_obs</span></code> and <code class="docutils literal notranslate"><span class="pre">final_info</span></code> retain its last transition. <code class="docutils literal notranslate"><span class="pre">info['sequence_complete']</span></code> is true and further steps require an explicit <code class="docutils literal notranslate"><span class="pre">reset()</span></code> to start the sequence again. The training algorithms from the original Continual World repository are not included.</p>
+</section>
 <section id="mt1">
 <h3>MT1<a class="headerlink" href="#mt1" title="Link to this heading">¶</a></h3>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">gymnasium</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">gym</span>
@@ -543,6 +573,7 @@ In order to create a custom benchmark, the user must provide a list of environme
 <li><a class="reference internal" href="#using-the-benchmark">Using the benchmark</a><ul>
 <li><a class="reference internal" href="#multi-task-benchmarks">Multi-Task Benchmarks</a></li>
 <li><a class="reference internal" href="#meta-learning-benchmarks">Meta-Learning Benchmarks</a></li>
+<li><a class="reference internal" href="#continual-world-benchmarks">Continual World Benchmarks</a></li>
 <li><a class="reference internal" href="#mt1">MT1</a></li>
 <li><a class="reference internal" href="#mt10">MT10</a></li>
 <li><a class="reference internal" href="#mt50">MT50</a></li>
