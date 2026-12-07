@@ -77,7 +77,7 @@ html_favicon = "_static/img/favicon.svg"
 html_theme_options = {
     "light_logo": "img/metaworld_black.svg",
     "dark_logo": "img/metaworld_white.svg",
-    "gtag": "",
+    "gtag": "G-ENC2N9R8R4",
     "description": (
         "Collections of robotics environments geared towards "
         "benchmarking multi-task and meta reinforcement learning"
