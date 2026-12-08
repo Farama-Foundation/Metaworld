@@ -428,6 +428,11 @@ def _init_each_env(
         width=width,
         height=height,
     )
+    # Apply a task before any wrapper copies the observation bounds. The
+    # multi-task override makes the goal visible, but the env is constructed
+    # partially observable, so the Box from ``__init__`` still has a zero goal.
+    if tasks:
+        env.set_task(tasks[0])  # type: ignore[attr-defined]
     if seed is not None:
         env.seed(seed)  # type: ignore
     env = gym.wrappers.TimeLimit(env, max_episode_steps or env.max_path_length)  # type: ignore

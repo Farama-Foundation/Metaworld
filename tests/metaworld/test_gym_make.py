@@ -105,6 +105,28 @@ def test_mt1(env_name: str):
     assert not env.unwrapped._partially_observable
 
 
+def test_mt1_observation_space_uses_the_goal_bounds():
+    env = gym.make("Meta-World/MT1", env_name="drawer-open-v3", seed=0)
+    obs, _ = env.reset()
+    goal_low = np.asarray(env.unwrapped.goal_space.low, dtype=np.float64)
+    goal_high = np.asarray(env.unwrapped.goal_space.high, dtype=np.float64)
+    np.testing.assert_allclose(env.observation_space.low[-3:], goal_low)
+    np.testing.assert_allclose(env.observation_space.high[-3:], goal_high)
+    assert env.observation_space.contains(obs)
+    assert np.all(obs[-3:] >= goal_low)
+    assert np.all(obs[-3:] <= goal_high)
+
+    hidden = gym.make("Meta-World/goal_hidden", env_name="drawer-open-v3", seed=0)
+    np.testing.assert_allclose(hidden.observation_space.low[-3:], np.zeros(3))
+    np.testing.assert_allclose(hidden.observation_space.high[-3:], np.zeros(3))
+
+    visible = gym.make(
+        "Meta-World/goal_observable", env_name="drawer-open-v3", seed=0
+    )
+    np.testing.assert_allclose(visible.observation_space.low[-3:], goal_low)
+    np.testing.assert_allclose(visible.observation_space.high[-3:], goal_high)
+
+
 @pytest.mark.parametrize("env_name", ALL_V3_ENVIRONMENTS_GOAL_HIDDEN.keys())
 def test_goal_hidden(env_name: str):
     env = gym.make("Meta-World/goal_hidden", env_name=env_name, seed=None)
