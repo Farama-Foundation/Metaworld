@@ -33,3 +33,20 @@ def test_policy(env_name):
                 completed += 1
                 break
     assert (float(completed) / 50) >= 0.80
+
+
+@pytest.mark.parametrize("env_name", ["peg-insert-side-v3", "stick-push-v3"])
+def test_policy_succeeds_with_v1_rewards(env_name):
+    mt1 = MT1(env_name, seed=42)
+    env = mt1.train_classes[env_name](reward_function_version="v1")
+    p = ENV_POLICY_MAP[env_name]()
+    completed = 0
+    for task in mt1.train_tasks[:10]:
+        env.set_task(task)
+        obs, _ = env.reset()
+        for _ in range(500):
+            obs, _, _, _, info = env.step(p.get_action(obs))
+            if int(info["success"]) == 1:
+                completed += 1
+                break
+    assert completed >= 8
