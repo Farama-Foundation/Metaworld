@@ -408,4 +408,4 @@ class SawyerStickPushEnvV3(SawyerXYZEnv):
             assert (pushRew >= 0) and (pickRew >= 0)
             reward = reachRew + pickRew + pushRew
 
-            return float(reward), 0.0, 0.0, float(pushDist), 0.0, 0.0
+            return float(reward), float(reachDist), obs[3], float(pushDist), 0.0, 0.0
