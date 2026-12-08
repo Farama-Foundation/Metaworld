@@ -6,7 +6,11 @@
 
 <p align="center">
     <a href="https://metaworld.farama.org/" target = "_blank">
-    <img src="https://raw.githubusercontent.com/Farama-Foundation/Metaworld/main/readme-logo-grey.png" width="500px"/>
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="docs/_static/img/metaworld-text-transparent-white.png">
+      <source media="(prefers-color-scheme: light)" srcset="docs/_static/img/metaworld-text-transparent.png">
+      <img alt="Metaworld" src="https://raw.githubusercontent.com/Farama-Foundation/Metaworld/main/docs/_static/img/metaworld-text-transparent.png" width="500px">
+    </picture>
 </p>
 
 Meta-World is an open source benchmark for developing and evaluating multi-task and meta reinforcement learning algorithms for continuous control robotic manipulation environments, with various benchmarks to evaluate different aspects of reinforcement learning algorithms.
