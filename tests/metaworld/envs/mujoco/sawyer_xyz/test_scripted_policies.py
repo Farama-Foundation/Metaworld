@@ -6,15 +6,18 @@ import pytest
 from metaworld import MT1
 from metaworld.policies import ENV_POLICY_MAP
 
+REWARD_VERSIONS = ["v1", "v2"]
 
+
+@pytest.mark.parametrize("reward_version", REWARD_VERSIONS)
 @pytest.mark.parametrize("env_name", MT1.ENV_NAMES)
-def test_policy(env_name):
+def test_policy(env_name, reward_version):
     SEED = 42
     random.seed(SEED)
     np.random.random(SEED)
 
     mt1 = MT1(env_name, seed=SEED)
-    env = mt1.train_classes[env_name]()
+    env = mt1.train_classes[env_name](reward_function_version=reward_version)
     env.seed(SEED)
     p = ENV_POLICY_MAP[env_name]()
     completed = 0
