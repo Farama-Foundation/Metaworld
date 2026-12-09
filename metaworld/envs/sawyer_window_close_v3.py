@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from typing import Any
 
+import mujoco
 import numpy as np
 import numpy.typing as npt
 from gymnasium.spaces import Box
@@ -123,6 +124,7 @@ class SawyerWindowCloseEnvV3(SawyerXYZEnv):
             [0.2, 0.0, 0.0]
         )
         self.data.joint("window_slide").qpos = 0.2
+        mujoco.mj_forward(self.model, self.data)
         self.model.site("goal").pos = self._target_pos
         return self._get_obs()
 
