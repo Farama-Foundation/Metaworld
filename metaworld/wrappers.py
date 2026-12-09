@@ -302,8 +302,9 @@ class RandomTaskSelectWrapper(gym.Wrapper):
 
     tasks: list[Task]
     sample_tasks_on_reset: bool = True
+    evaluation_task_index: int | None = None
 
-    def _set_random_task(self):
+    def _sample_task(self):
         task_idx = self.np_random.choice(len(self.tasks))
         self.unwrapped.set_task(self.tasks[task_idx])
 
@@ -322,12 +323,17 @@ class RandomTaskSelectWrapper(gym.Wrapper):
         self.sample_tasks_on_reset = on
 
     def reset(self, *, seed: int | None = None, options: dict | None = None):
-        if self.sample_tasks_on_reset:
-            self._set_random_task()
+        if self.evaluation_task_index is not None:
+            self.unwrapped.set_task(self.tasks[self.evaluation_task_index])
+            self.evaluation_task_index = (self.evaluation_task_index + 1) % len(
+                self.tasks
+            )
+        elif self.sample_tasks_on_reset or not self.unwrapped._set_task_called:
+            self._sample_task()
         return self.env.reset(seed=seed, options=options)
 
     def sample_tasks(self, *, seed: int | None = None, options: dict | None = None):
-        self._set_random_task()
+        self._sample_task()
         return self.env.reset(seed=seed, options=options)
 
     def get_checkpoint(self) -> dict:
@@ -350,27 +356,24 @@ class RandomTaskSelectWrapper(gym.Wrapper):
         set_env_rng(self.unwrapped, ckpt["env_rng_state"])
 
 
-class PseudoRandomTaskSelectWrapper(gym.Wrapper):
+class PseudoRandomTaskSelectWrapper(RandomTaskSelectWrapper):
     """A Gymnasium Wrapper to automatically reset the environment to a *pseudo*random task when explicitly called.
 
     Pseudorandom implies no collisions therefore the next task in the list will be used cyclically.
     However, the tasks will be shuffled every time the last task of the previous shuffle is reached.
 
-    Doesn't sample new tasks on reset by default.
+    By default, resets keep the same task until sample_tasks() is called.
     """
 
     tasks: list[Task]
     current_task_idx: int
     sample_tasks_on_reset: bool = False
 
-    def _set_pseudo_random_task(self):
+    def _sample_task(self):
         self.current_task_idx = (self.current_task_idx + 1) % len(self.tasks)
         if self.current_task_idx == 0:
             self.np_random.shuffle(self.tasks)  # pyright: ignore [reportArgumentType]
         self.unwrapped.set_task(self.tasks[self.current_task_idx])
-
-    def toggle_sample_tasks_on_reset(self, on: bool):
-        self.sample_tasks_on_reset = on
 
     def __init__(
         self,
@@ -378,19 +381,8 @@ class PseudoRandomTaskSelectWrapper(gym.Wrapper):
         tasks: list[Task],
         sample_tasks_on_reset: bool = False,
     ):
-        super().__init__(env)
-        self.sample_tasks_on_reset = sample_tasks_on_reset
-        self.tasks = tasks
+        super().__init__(env, tasks, sample_tasks_on_reset)
         self.current_task_idx = -1
-
-    def reset(self, *, seed: int | None = None, options: dict | None = None):
-        if self.sample_tasks_on_reset:
-            self._set_pseudo_random_task()
-        return self.env.reset(seed=seed, options=options)
-
-    def sample_tasks(self, *, seed: int | None = None, options: dict | None = None):
-        self._set_pseudo_random_task()
-        return self.env.reset(seed=seed, options=options)
 
     def get_checkpoint(self) -> dict:
         return {
