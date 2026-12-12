@@ -434,7 +434,7 @@ class AutoTerminateOnSuccessWrapper(gym.Wrapper):
     def step(self, action):
         obs, reward, terminated, truncated, info = self.env.step(action)
         if self.terminate_on_success:
-            terminated = info["success"] == 1.0
+            terminated = terminated or info["success"] == 1.0
         return obs, reward, terminated, truncated, info
 
 
