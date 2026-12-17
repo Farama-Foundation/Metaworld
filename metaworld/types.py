@@ -51,8 +51,24 @@ class StickInitConfigDict(TypedDict):
 
 @runtime_checkable
 class QueryableVectorEnv(Protocol):
-    def get_attr(self, name: str) -> Any: ...
+    num_envs: int
 
-    def set_attr(self, name: str, values: Any) -> Any: ...
+    def reset(
+        self,
+        *,
+        seed: int | list[int] | None = None,
+        options: dict[str, Any] | None = None,
+    ) -> tuple[Any, dict[str, Any]]:
+        ...
 
-    def call(self, name: str, *args, **kwargs) -> Any: ...
+    def step(self, actions: Any) -> tuple[Any, Any, Any, Any, dict[str, Any]]:
+        ...
+
+    def get_attr(self, name: str) -> Any:
+        ...
+
+    def set_attr(self, name: str, values: Any) -> Any:
+        ...
+
+    def call(self, name: str, *args: Any, **kwargs: Any) -> Any:
+        ...

@@ -121,23 +121,25 @@ def test_mt1_vectorized(vector_strategy: str):
         num_goals=num_goals,
         max_episode_steps=max_episode_steps,
     )
+    try:
+        expected_vectorisation = getattr(
+            gym.vector, f"{vector_strategy.capitalize()}VectorEnv"
+        )
+        assert isinstance(envs, expected_vectorisation)
+        assert envs.num_envs == num_envs
+        assert set(_get_task_names(envs)) == {env_name}
 
-    expected_vectorisation = getattr(
-        gym.vector, f"{vector_strategy.capitalize()}VectorEnv"
-    )
-    assert isinstance(envs, expected_vectorisation)
-    assert envs.num_envs == num_envs
-    assert set(_get_task_names(envs)) == {env_name}
+        envs_tasks = envs.get_attr("tasks")
+        assert sum(len(env_tasks) for env_tasks in envs_tasks) == num_goals
+        assert all(len(env_tasks) == num_goals // num_envs for env_tasks in envs_tasks)
+        task_data = {task.data for env_tasks in envs_tasks for task in env_tasks}
+        assert len(task_data) == num_goals
 
-    envs_tasks = envs.get_attr("tasks")
-    assert sum(len(env_tasks) for env_tasks in envs_tasks) == num_goals
-    assert all(len(env_tasks) == num_goals // num_envs for env_tasks in envs_tasks)
-    task_data = {task.data for env_tasks in envs_tasks for task in env_tasks}
-    assert len(task_data) == num_goals
-
-    envs.reset()
-    partially_observable = all(envs.get_attr("_partially_observable"))
-    assert not partially_observable
+        envs.reset()
+        partially_observable = all(envs.get_attr("_partially_observable"))
+        assert not partially_observable
+    finally:
+        envs.close()
 
 
 def test_mt1_vectorized_requires_even_goal_split():

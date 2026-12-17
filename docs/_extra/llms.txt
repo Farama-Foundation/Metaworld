@@ -1,0 +1,33 @@
+# Meta-World
+
+> Meta-World is an open-source simulated benchmark for multi-task and meta reinforcement learning, made of 50 distinct robotic manipulation tasks with a Sawyer arm in MuJoCo. It provides the MT1, MT10 and MT50 multi-task benchmarks, the ML1, ML10 and ML45 meta-learning benchmarks, and the CW10/CW20 Continual World sequences, all through the Gymnasium API.
+
+Key points for using Meta-World:
+
+- Install with `pip install metaworld`. Importing `metaworld` registers the benchmarks with Gymnasium under the `Meta-World/` namespace.
+- Single tasks use `gym.make("Meta-World/MT1", env_name="reach-v3", seed=0)`. Task names end in `-v3` (e.g., `reach-v3`, `pick-place-v3`, `door-open-v3`).
+- Multi-task benchmarks are vector environments: `gym.make_vec("Meta-World/MT10", vector_strategy="sync", seed=0)` (also `MT50`, with `"async"` for parallel processes). Meta-learning benchmarks have separate train and test environments, e.g., `Meta-World/ML10-train` and `Meta-World/ML10-test`.
+- Agents are evaluated on their success rate (`info["success"]`) over tasks and goal positions, not on episodic return.
+
+Every page is also available as markdown by replacing the trailing `/` of its URL with `.md` (e.g., https://metaworld.farama.org/introduction/basic_usage.md), as linked below. These URLs are for the latest release; the docs for the main branch and older releases are at `https://metaworld.farama.org/main/` and `https://metaworld.farama.org/v<version>/`.
+
+## Introduction
+
+- [Basic Usage](https://metaworld.farama.org/introduction/basic_usage.md): Creating the MT1/MT10/MT50, ML1/ML10/ML45, Continual World and custom benchmarks, and the `gym.make` arguments
+- [Evaluation](https://metaworld.farama.org/evaluation/evaluation.md): The success-rate evaluation methodology for multi-task and meta-RL, and the evaluation utility functions
+- [Installation](https://metaworld.farama.org/installation/installation.md): Installing Meta-World from PyPI or from source
+- [Rendering](https://metaworld.farama.org/rendering/rendering.md): Render modes and rendering from a specific camera
+
+## Benchmark Information
+
+- [Action Space](https://metaworld.farama.org/benchmark/action_space.md): The shared 4-dimensional action space (end-effector displacement and gripper)
+- [State Space](https://metaworld.farama.org/benchmark/state_space.md): The shared observation structure (end-effector, gripper, object and goal positions)
+- [Benchmark Descriptions](https://metaworld.farama.org/benchmark/benchmark_descriptions.md): The multi-task and meta-learning benchmark settings and their task splits
+- [Task Descriptions](https://metaworld.farama.org/benchmark/task_descriptions.md): Descriptions of all 50 tasks
+- [Reward Functions](https://metaworld.farama.org/benchmark/reward_functions.md): The shaped reward functions and the original (`v1`) and updated (`v2`) versions
+- [Expert Trajectories](https://metaworld.farama.org/benchmark/expert_trajectories.md): Scripted expert policies for every task, for imitation learning
+
+## Optional
+
+- [Citation](https://metaworld.farama.org/citation.md)
+- [Source code](https://github.com/Farama-Foundation/Metaworld)
