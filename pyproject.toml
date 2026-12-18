@@ -25,7 +25,7 @@ classifiers = [
     'Topic :: Scientific/Engineering :: Artificial Intelligence',
 ]
 dependencies = [
-    "gymnasium>=1.1",
+    "gymnasium>=1.1.1",
     "mujoco==3.3.0; python_version < '3.14'",
     "mujoco>=3.3.0,<4; python_version >= '3.14'",
     "numpy>=1.18",
