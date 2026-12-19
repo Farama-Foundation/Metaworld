@@ -26,7 +26,7 @@ import metaworld
 
 env = gym.make('Meta-World/MT1', env_name='reach-v3')
 
-obs = env.reset()
+obs, info = env.reset()
 a = env.action_space.sample()
 next_obs, reward, terminate, truncate, info = env.step(a)
 
