@@ -22,30 +22,30 @@ The agent, trained on the set of training tasks and training goal positions from
 
 The final metric is the average success rate achieved across all tasks and episodes.
 
-Here is python pseudocode for this procedure:
+Use the same benchmark seed as in training to generate the same goal set. The
+`evaluation` helper starts at the first goal on every call. Each sub-environment
+advances independently when its episode ends. If you request more episodes
+than there are goals, the sequence repeats.
 
 ```python
-def multi_task_eval(agent, envs, num_evaluation_episodes = 50, episode_horizon = 500):
-   success_rate = 0.0
+import gymnasium as gym
 
-   for episode in range(num_evaluation_episodes):
-      envs.iterate_goal_position()
-      obs = envs.reset()
-      for env in envs:
-         obs = env.reset()
-         for step in range(episode_horizon):
-            action, _ = agent.eval_action(obs)
-            next_obs, _, _, _, info = env.step(action)
-            obs = next_obs
+import metaworld
+from metaworld.evaluation import evaluation
 
-            if info["success"] == 1:
-               success_rate += 1
-               break
-
-   success_rate /= (num_evaluation_episodes * envs.num_envs)
-
-   return success_rate
+envs = gym.make_vec("Meta-World/MT10", seed=42)
+try:
+    mean_success, mean_return, success_per_task, returns = evaluation(agent, envs)
+finally:
+    envs.close()
 ```
+
+To evaluate with the environment's usual goal sampling (for example, random
+sampling with replacement), pass `iterate_goals=False` to `evaluation`.
+With `task_select="pseudorandom"`, an ordinary reset keeps the selected goal,
+choosing one on the first reset if needed. Call `envs.call("sample_tasks")`
+to advance explicitly, or `envs.call("toggle_sample_tasks_on_reset", True)`
+to advance on every reset.
 
 ### Meta-Reinforcement Learning (ML1, ML10, ML45)
 
@@ -60,12 +60,11 @@ Success is measured during each episode for each goal the same way as it in the 
 Here is python pseudocode for this procedure:
 
 ```python
-def metalearning_eval(agent, eval_envs, adaptation_steps = 1, adaptation_episodes = 10, num_evals = 40, episode_horizon):
+def metalearning_eval(agent, eval_envs, adaptation_steps = 1, adaptation_episodes = 10, num_evals = 40, episode_horizon = 500):
    success_rate = 0.0
-   initial_obs = eval_envs.reset()
-
+   eval_envs.call("toggle_sample_tasks_on_reset", False)
    for goal in range(num_evals):
-      eval_envs.iterate_goal_position()
+      eval_envs.call("sample_tasks")
       agent.init()
 
       for step in range(adaptation_steps):
@@ -78,7 +77,8 @@ def metalearning_eval(agent, eval_envs, adaptation_steps = 1, adaptation_episode
 
          agent.adapt()
 
-      success_rate += multi_task_eval(adaptive_agent, eval_envs, num_evaluation_episodes=3)
+      goal_success, _, _, _ = evaluation(agent, eval_envs, num_episodes=3, iterate_goals=False)
+      success_rate += goal_success
 
    success_rate /= num_evals
 
