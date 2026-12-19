@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import pickle
 import random
 from typing import Literal
 
@@ -8,7 +9,7 @@ import numpy as np
 import pytest
 
 import metaworld  # noqa: F401
-from metaworld import _N_GOALS, SawyerXYZEnv
+from metaworld import _N_GOALS, ML1, SawyerXYZEnv
 from metaworld.env_dict import (
     ALL_V3_ENVIRONMENTS,
     ALL_V3_ENVIRONMENTS_GOAL_HIDDEN,
@@ -20,6 +21,7 @@ from metaworld.env_dict import (
     EnvDict,
     TrainTestEnvDict,
 )
+from metaworld.types import Task
 
 
 def _get_task_names(
@@ -30,6 +32,10 @@ def _get_task_names(
         metaworld_cls_to_task_name[task_name]
         for task_name in envs.get_attr("task_name")
     ]
+
+
+def _get_goals(tasks: list[Task]) -> set[tuple[float, ...]]:
+    return {tuple(pickle.loads(task.data)["rand_vec"]) for task in tasks}
 
 
 @pytest.mark.parametrize("benchmark,env_dict", (("MT10", MT10_V3), ("MT50", MT50_V3)))
@@ -153,6 +159,28 @@ def test_ml1(env_name, split, vector_strategy):
 
     partially_observable = all(envs.get_attr("_partially_observable"))
     assert partially_observable
+
+
+@pytest.mark.parametrize("split", ("train", "test"))
+def test_ml1_split(split: Literal["train", "test"]):
+    SEED = 42
+    env_name = "reach-v3"
+
+    envs = gym.make_vec(
+        f"Meta-World/ML1-{split}",
+        env_name=env_name,
+        meta_batch_size=10,
+        seed=SEED,
+    )
+
+    # Assert the envs got the goals of the requested split
+    benchmark = ML1(env_name, seed=SEED)
+    expected_tasks = benchmark.train_tasks if split == "train" else benchmark.test_tasks
+    envs_tasks = [task for env_tasks in envs.get_attr("tasks") for task in env_tasks]
+    assert _get_goals(envs_tasks) == _get_goals(expected_tasks)
+
+    # Only the test split terminates on success
+    assert set(envs.get_attr("terminate_on_success")) == {split == "test"}
 
 
 @pytest.mark.parametrize("benchmark,env_dict", (("ML10", ML10_V3), ("ML45", ML45_V3)))
