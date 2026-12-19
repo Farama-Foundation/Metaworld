@@ -922,3 +922,16 @@ def register_mw_envs() -> None:
 
 register_mw_envs()
 __all__: list[str] = []
+
+try:
+    import sys as _sys
+    from importlib.metadata import version as _version
+
+    from farama_notifications import notifications as _notifications
+
+    _notice = _notifications.get("metaworld", {}).get(_version("metaworld"))
+    if _notice:
+        print(_notice, file=_sys.stderr)
+except Exception:  # nosec
+    # Notifications must never prevent the package from importing.
+    pass
