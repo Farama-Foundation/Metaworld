@@ -26,6 +26,10 @@ jobs:
         # Python 3.14+ defaults to forkserver; MT50 starts 50 MuJoCo workers,
         # whose separate imports exceed small runners' memory. Keep the Linux
         # process context used by the existing Python 3.11-3.13 jobs.
-        run: docker run -e METAWORLD_TEST_START_METHOD=fork metaworld-docker pytest tests/*
+        # Run the expensive MT50 policy evaluation only on the newest Python.
+        run: |
+          docker run -e METAWORLD_TEST_START_METHOD=fork \
+            -e METAWORLD_SKIP_MT50_EVAL=${{ matrix.python-version != '3.15' }} \
+            metaworld-docker pytest tests/*
 #      - name: Run doctests
 #        run: docker run metaworld-docker pytest --doctest-modules metaworld/
