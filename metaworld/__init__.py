@@ -648,9 +648,10 @@ def _make_ml_envs_inner(
                 env_cls=env_cls,
                 tasks=tasks,
                 seed=seed,
+                env_id=env_id,  # keeps checkpoint ids unique within a class
                 **kwargs,
             )
-            for env_cls, tasks in env_tuples
+            for env_id, (env_cls, tasks) in enumerate(env_tuples)
         ],
         autoreset_mode=autoreset_mode,
     )
