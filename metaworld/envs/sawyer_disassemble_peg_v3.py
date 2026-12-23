@@ -130,6 +130,8 @@ class SawyerNutDisassembleEnvV3(SawyerXYZEnv):
         self.model.body("peg").pos = peg_pos
         self.model.site("pegTop").pos = peg_top_pos
         mujoco.mj_forward(self.model, self.data)
+        # The peg can turn the wrench while the hand is being reset
+        self.data.qpos[12:16] = self.init_qpos[12:16]
         self._set_obj_xyz(self.obj_init_pos)
 
         # v1s
