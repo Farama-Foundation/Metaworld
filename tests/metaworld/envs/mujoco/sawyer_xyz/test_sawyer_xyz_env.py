@@ -1,6 +1,7 @@
 import random
 
 import numpy as np
+import pytest
 
 import metaworld
 
@@ -43,3 +44,33 @@ def test_reset_returns_same_obj_and_goal():
             violating_envs_goals.append(env_name)
     assert not violating_envs_obs
     assert not violating_envs_goals
+
+
+@pytest.mark.parametrize(
+    "env_name, geom_name",
+    [
+        ("assembly-v3", "WrenchHandle"),
+        ("basketball-v3", "objGeom"),
+        ("bin-picking-v3", "objGeom"),
+        ("box-close-v3", "BoxHandleGeom"),
+        ("button-press-topdown-v3", "btnGeom"),
+        ("button-press-topdown-wall-v3", "btnGeom"),
+        ("button-press-v3", "btnGeom"),
+        ("button-press-wall-v3", "btnGeom"),
+        ("disassemble-v3", "WrenchHandle"),
+        ("drawer-open-v3", "objGeom"),
+        ("hammer-v3", "HammerHandle"),
+        ("lever-pull-v3", "objGeom"),
+        ("pick-out-of-hole-v3", "objGeom"),
+    ],
+)
+def test_touching_main_object(env_name, geom_name):
+    benchmark = metaworld.MT1(env_name, seed=0)
+    env = benchmark.train_classes[env_name]()
+    env.set_task(benchmark.train_tasks[0])
+    env.reset()
+
+    assert env._get_id_main_object() == env.model.geom(geom_name).id
+    # The gripper starts away from the object.
+    assert not env.touching_main_object
+    env.close()
