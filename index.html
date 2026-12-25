@@ -296,7 +296,7 @@ Meta-World is an open-source simulated benchmark for meta-reinforcement learning
 </h2>
 </div>
 <figure class="align-default">
-<a class="reference internal image-reference" href="_images/mt10.gif"><img alt="REPLACE ME" src="_images/mt10.gif" style="width: 500px;" />
+<a class="reference internal image-reference" href="_images/mt10.gif"><img alt="Meta-World MT10 robotic manipulation tasks" src="_images/mt10.gif" style="width: 500px;" />
 </a>
 </figure>
 <p><strong>Basic example:</strong></p>
@@ -305,9 +305,9 @@ Meta-World is an open-source simulated benchmark for meta-reinforcement learning
 
 <span class="n">env</span> <span class="o">=</span> <span class="n">gym</span><span class="o">.</span><span class="n">make</span><span class="p">(</span><span class="s1">'Meta-World/MT1'</span><span class="p">,</span> <span class="n">env_name</span><span class="o">=</span><span class="s1">'reach-v3'</span><span class="p">)</span>
 
-<span class="n">obs</span> <span class="o">=</span> <span class="n">env</span><span class="o">.</span><span class="n">reset</span><span class="p">()</span>
+<span class="n">obs</span><span class="p">,</span> <span class="n">info</span> <span class="o">=</span> <span class="n">env</span><span class="o">.</span><span class="n">reset</span><span class="p">()</span>
 <span class="n">a</span> <span class="o">=</span> <span class="n">env</span><span class="o">.</span><span class="n">action_space</span><span class="o">.</span><span class="n">sample</span><span class="p">()</span>
-<span class="n">next_obs</span><span class="p">,</span> <span class="n">reward</span><span class="p">,</span> <span class="n">terminate</span><span class="p">,</span> <span class="n">truncate</span><span class="p">,</span> <span class="n">info</span> <span class="o">=</span> <span class="n">env</span><span class="o">.</span><span class="n">step</span><span class="p">(</span><span class="n">a</span><span class="p">)</span>
+<span class="n">next_obs</span><span class="p">,</span> <span class="n">reward</span><span class="p">,</span> <span class="n">terminated</span><span class="p">,</span> <span class="n">truncated</span><span class="p">,</span> <span class="n">info</span> <span class="o">=</span> <span class="n">env</span><span class="o">.</span><span class="n">step</span><span class="p">(</span><span class="n">a</span><span class="p">)</span>
 </pre></div>
 </div>
 <div class="toctree-wrapper compound">
