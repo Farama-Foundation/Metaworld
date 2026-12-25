@@ -123,6 +123,8 @@ class SawyerBoxCloseEnvV3(SawyerXYZEnv):
         for _ in range(self.frame_skip):
             mujoco.mj_step(self.model, self.data)
 
+        # The box can tilt the lid while the hand is being reset
+        self.data.qpos[12:16] = self.init_qpos[12:16]
         self._set_obj_xyz(self.obj_init_pos)
         self.model.site("goal").pos = self._target_pos
 
