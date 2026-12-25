@@ -89,7 +89,7 @@ class SawyerButtonPressWallEnvV3(SawyerXYZEnv):
         return []
 
     def _get_id_main_object(self) -> int:
-        return self.model.geom_name2id("btnGeom")
+        return self.model.geom("btnGeom").id
 
     def _get_pos_objects(self) -> npt.NDArray[Any]:
         return self.get_body_com("button") + np.array([0.0, -0.193, 0.0])

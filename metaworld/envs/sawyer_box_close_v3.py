@@ -96,7 +96,7 @@ class SawyerBoxCloseEnvV3(SawyerXYZEnv):
         return []
 
     def _get_id_main_object(self) -> int:
-        return self.model.geom_name2id("BoxHandleGeom")
+        return self.model.geom("BoxHandleGeom").id
 
     def _get_pos_objects(self) -> npt.NDArray[Any]:
         return self.get_body_com("top_link")
