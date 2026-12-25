@@ -1,4 +1,4 @@
-![REPLACE ME](_static/mt10.gif)
+![Meta-World MT10 robotic manipulation tasks](_static/mt10.gif)
 
 **Basic example:**
 
@@ -8,7 +8,7 @@ import metaworld
 
 env = gym.make('Meta-World/MT1', env_name='reach-v3')
 
-obs = env.reset()
+obs, info = env.reset()
 a = env.action_space.sample()
-next_obs, reward, terminate, truncate, info = env.step(a)
+next_obs, reward, terminated, truncated, info = env.step(a)
 ```
