@@ -15,7 +15,7 @@
 
 Meta-World is an open source benchmark for developing and evaluating multi-task and meta reinforcement learning algorithms for continuous control robotic manipulation environments, with various benchmarks to evaluate different aspects of reinforcement learning algorithms.
 
-The documentation website is at [metaworld.farama.org](https://metaworld.farama.org), and we have a public discord server (which we also use to coordinate development work) that you can join here: https://discord.gg/bnJ6kubTg6
+The documentation website is at [metaworld.farama.org](https://metaworld.farama.org), and we have a public Discord server (which we also use to coordinate development work) that you can join here: https://discord.gg/bnJ6kubTg6
 
 ## Installation
 
@@ -38,6 +38,8 @@ observation, info = env.reset()
 for _ in range(500):
     action = env.action_space.sample()
     observation, reward, terminated, truncated, info = env.step(action)
+    if terminated or truncated:
+        observation, info = env.reset()
 
 env.close()
 ```
@@ -45,12 +47,12 @@ env.close()
 ## Available Benchmarks
 
 ### Multi-Task Benchmarks
-The MT1, MT10, and MT50 benchmarks are the Multi-Task Benchmarks. These benchmarks are used to learn a multi-task policy that can learn 1, 10, or 50 training tasks simultaneously. MT1 benchmarks can be created with any of the 50 tasks available in Meta-World.
-In the MT10 and MT50 benchmarks, the observations returned by the benchmark will come with one-hot task IDs appended to the state.
+The MT1, MT10, MT25, and MT50 benchmarks are the Multi-Task Benchmarks. These benchmarks are used to learn a multi-task policy that can learn 1, 10, 25, or 50 training tasks simultaneously. MT1 benchmarks can be created with any of the 50 tasks available in Meta-World.
+In the MT10, MT25, and MT50 benchmarks, the observations returned by the benchmark will come with one-hot task IDs appended to the state.
 
 ### Meta-Learning Benchmarks
-The ML1, ML10, and ML45 benchmarks are 3 meta-reinforcement learning benchmarks available in Meta-World. The ML1 benchmark can be used with any of the 50 tasks available in Meta-World.
-The ML1 benchmark tests for few-shot adaptation to goal variations within a single task. The ML10 and ML45 both test few-shot adaptation to new tasks. ML10 comprises 10 train tasks with 5 test tasks, while ML45 comprises of 45 training tasks with 5 test tasks.
+Meta-World provides four meta-reinforcement learning benchmarks: ML1, ML10, ML25, and ML45. The ML1 benchmark can be used with any of the 50 tasks available in Meta-World.
+The ML1 benchmark tests for few-shot adaptation to goal variations within a single task. ML10, ML25, and ML45 test few-shot adaptation to new tasks. ML10, ML25, and ML45 have 10, 25, and 45 training tasks respectively, each with 5 test tasks.
 
 
 ## Creating Multi-Task Benchmarks
@@ -67,11 +69,11 @@ env = gym.make('Meta-World/MT1', env_name='reach-v3', seed=seed) # MT1 with the 
 obs, info = env.reset()
 
 a = env.action_space.sample() # randomly sample an action
-obs, reward, truncate, terminate, info = env.step(a) # apply the randomly sampled action
+obs, reward, terminated, truncated, info = env.step(a) # apply the randomly sampled action
 ```
 
 ### MT10
-MT10 has two different versions that can be returned by ```gym.make```. The first version is the synchronous version of the benchmark where all environments are contained within the same process.
+MT10 has two different versions that can be returned by `gym.make_vec`. The first version is the synchronous version of the benchmark where all environments are contained within the same process.
 For users with limited compute resources, the synchronous option needs the least resources.
 ```python
 import gymnasium as gym
@@ -85,9 +87,9 @@ obs, info = envs.reset() # reset all 10 environments
 
 a = env.action_space.sample() # sample an action for each environment
 
-obs, reward, truncate, terminate, info = envs.step(a) # step all 10 environments
+obs, reward, terminated, truncated, info = envs.step(a) # step all 10 environments
 ```
-Alternatively, for users with more compute we also provide the asynchronous version of the MT10 benchmark where each environment is isolated in it's own process and must use inter-process messaging via pipes to communicate.
+Alternatively, for users with more compute we also provide the asynchronous version of the MT10 benchmark where each environment is isolated in its own process and must use inter-process messaging via pipes to communicate.
 
 ```python
 envs = gym.make_vec('Meta-World/MT10', vector_strategy='async', seed=seed) # this returns an Asynchronous Vector Environment with 10 environments
@@ -107,7 +109,7 @@ obs, info = envs.reset() # reset all 50 environments
 
 a = env.action_space.sample() # sample an action for each environment
 
-obs, reward, truncate, terminate, info = envs.step(a) # step all 50 environments
+obs, reward, terminated, truncated, info = envs.step(a) # step all 50 environments
 ```
 
 ```python
@@ -126,8 +128,8 @@ import metaworld
 seed = 42
 
 
-train_envs = gym.make('Meta-World/ML1-train', env_name='reach-V3', seed=seed)
-test_envs = gym.make('Meta-World/ML1-test', env_name='reach-V3', seed=seed)
+train_envs = gym.make('Meta-World/ML1-train', env_name='reach-v3', seed=seed)
+test_envs = gym.make('Meta-World/ML1-test', env_name='reach-v3', seed=seed)
 
 # training procedure use train_envs
 # testing procedure use test_envs
@@ -136,7 +138,7 @@ test_envs = gym.make('Meta-World/ML1-test', env_name='reach-V3', seed=seed)
 
 
 ### ML10
-Similar to the Multi-Task benchmarks, the ML10 and ML45 environments can be run in synchronous or asynchronous modes.
+Similar to the Multi-Task benchmarks, the ML10, ML25, and ML45 environments can be run in synchronous or asynchronous modes.
 
 
 ```python
@@ -175,7 +177,7 @@ envs = gym.make_vec('Meta-World/custom-ml-envs',vector_strategy='sync', envs_lis
 
 ## Development Roadmap
 
-We have a roadmap for future development work for Gymnasium available here: https://github.com/Farama-Foundation/Metaworld/issues/500
+We have a roadmap for future development work for Meta-World available here: https://github.com/Farama-Foundation/Metaworld/issues/500
 
 ## Benchmark Code
 
