@@ -1,21 +1,22 @@
 [![Python](https://img.shields.io/pypi/pyversions/metaworld.svg)](https://pypi.org/project/metaworld/)
-[![PyPI](https://badge.fury.io/py/metaworld.svg)](https://badge.fury.io/py/metaworld.svg)
+[![PyPI](https://badge.fury.io/py/metaworld.svg)](https://pypi.org/project/metaworld/)
 [![arXiv](https://img.shields.io/badge/arXiv-2505.11289-b31b1b.svg)](https://arxiv.org/pdf/2505.11289)
 [![pre-commit](https://img.shields.io/badge/pre--commit-enabled-brightgreen?logo=pre-commit&logoColor=white)](https://pre-commit.com/)
 [![Code style: black](https://img.shields.io/badge/code%20style-black-000000.svg)](https://github.com/psf/black)
 
 <p align="center">
-    <a href="https://metaworld.farama.org/" target = "_blank">
+  <a href="https://metaworld.farama.org/">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="docs/_static/img/metaworld-text-transparent-white.png">
       <source media="(prefers-color-scheme: light)" srcset="docs/_static/img/metaworld-text-transparent.png">
-      <img alt="Metaworld" src="https://raw.githubusercontent.com/Farama-Foundation/Metaworld/main/docs/_static/img/metaworld-text-transparent.png" width="500px">
+      <img alt="Meta-World" src="https://raw.githubusercontent.com/Farama-Foundation/Metaworld/main/docs/_static/img/metaworld-text-transparent.png" width="500px">
     </picture>
+  </a>
 </p>
 
-Meta-World is an open source benchmark for developing and evaluating multi-task and meta reinforcement learning algorithms for continuous control robotic manipulation environments, with various benchmarks to evaluate different aspects of reinforcement learning algorithms.
+Meta-World is a benchmark for multi-task and meta-reinforcement learning across 50 robotic manipulation tasks. Its [Gymnasium](https://gymnasium.farama.org/) environments let you evaluate how well a policy transfers to new tasks and goals.
 
-The documentation website is at [metaworld.farama.org](https://metaworld.farama.org), and we have a public Discord server (which we also use to coordinate development work) that you can join here: https://discord.gg/bnJ6kubTg6
+[Documentation](https://metaworld.farama.org/) · [PyPI](https://pypi.org/project/metaworld/) · [Contributing](CONTRIBUTING.md) · [Issues](https://github.com/Farama-Foundation/Metaworld/issues) · [Farama Discord](https://discord.gg/PfR7a79FpQ)
 
 ## Installation
 
@@ -53,7 +54,6 @@ In the MT10, MT25, and MT50 benchmarks, the observations returned by the benchma
 ### Meta-Learning Benchmarks
 Meta-World provides four meta-reinforcement learning benchmarks: ML1, ML10, ML25, and ML45. The ML1 benchmark can be used with any of the 50 tasks available in Meta-World.
 The ML1 benchmark tests for few-shot adaptation to goal variations within a single task. ML10, ML25, and ML45 test few-shot adaptation to new tasks. ML10, ML25, and ML45 have 10, 25, and 45 training tasks respectively, each with 5 test tasks.
-
 
 ## Creating Multi-Task Benchmarks
 
@@ -116,7 +116,6 @@ obs, reward, terminated, truncated, info = envs.step(a) # step all 50 environmen
 envs = gym.make_vec('Meta-World/MT50', vector_strategy='async', seed=seed) # this returns an Asynchronous Vector Environment with 50 environments
 ```
 
-
 ## Meta-Learning Benchmarks
 Each Meta-reinforcement learning benchmark has training and testing environments. These environments must be created separately as follows.
 
@@ -158,7 +157,6 @@ import metaworld
 train_envs = gym.make_vec('Meta-World/ML45-train', vector_strategy='sync', seed=seed) # or vector_strategy='async'
 test_envs = gym.make_vec('Meta-World/ML45-test', vector_strategy='sync', seed=seed) # or vector_strategy='async'
 ```
-
 
 ## Custom Benchmarks
 Finally, we also provide support for creating custom benchmarks by combining any number of Meta-World environments.

@@ -5,12 +5,12 @@ lastpage:
 ---
 
 ```{project-logo} _static/metaworld-text-transparent.png
-:alt: Metaworld Logo
+:alt: Meta-World Logo
 :class: farama-black-logo-invert
 ```
 
 ```{project-heading}
-Meta-World is an open-source simulated benchmark for meta-reinforcement learning and multi-task learning consisting of 50 distinct robotic manipulation tasks.
+A benchmark for multi-task and meta-reinforcement learning across 50 robotic manipulation tasks.
 ```
 
 ```{figure} _static/mt10.gif
@@ -59,8 +59,9 @@ benchmark/resetting
 :hidden:
 :caption: Development
 
-Github <https://github.com/Farama-Foundation/Metaworld>
 citation
 release_notes/index
+GitHub <https://github.com/Farama-Foundation/Metaworld>
 Contribute to the Docs <https://github.com/Farama-Foundation/Metaworld/blob/main/docs/README.md>
+Farama Discord <https://discord.gg/PfR7a79FpQ>
 ```
