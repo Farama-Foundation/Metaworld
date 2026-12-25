@@ -1,6 +1,9 @@
+import copy
+import pickle
 import random
 
 import numpy as np
+import pytest
 
 import metaworld
 
@@ -43,3 +46,51 @@ def test_reset_returns_same_obj_and_goal():
             violating_envs_goals.append(env_name)
     assert not violating_envs_obs
     assert not violating_envs_goals
+
+
+@pytest.mark.parametrize("env_name", ["reach-v3", "door-lock-v3"])
+@pytest.mark.parametrize(
+    "copy_fn",
+    [copy.deepcopy, lambda env: pickle.loads(pickle.dumps(env))],
+    ids=["deepcopy", "pickle"],
+)
+def test_copied_env_continues_like_the_original(env_name, copy_fn):
+    benchmark = metaworld.MT1(env_name, seed=42)
+    env = benchmark.train_classes[env_name](
+        render_mode="rgb_array", camera_name="corner", width=64
+    )
+    env.set_task(benchmark.train_tasks[0])
+    env.reset()
+    action = np.array([0.3, 0.5, -0.2, 1.0], dtype=np.float32)
+    for _ in range(20):
+        env.step(action)
+
+    env_copy = copy_fn(env)
+
+    assert env_copy.action_space == env.action_space
+    assert env_copy.observation_space == env.observation_space
+    assert env_copy.render_mode == "rgb_array"
+    for name in ("width", "height", "camera_id"):
+        expected = getattr(env.mujoco_renderer, name)
+        assert getattr(env_copy.mujoco_renderer, name) == expected
+    for _ in range(20):
+        obs, reward, _, _, info = env.step(action)
+        copy_obs, copy_reward, _, _, copy_info = env_copy.step(action)
+        np.testing.assert_array_equal(copy_obs, obs)
+        assert copy_reward == reward
+        assert copy_info == info
+    np.testing.assert_array_equal(env_copy.reset()[0], env.reset()[0])
+
+
+def test_copied_env_keeps_views_into_data():
+    benchmark = metaworld.MT1("basketball-v3", seed=42)
+    env = benchmark.train_classes["basketball-v3"]()
+    env.set_task(benchmark.train_tasks[0])
+    env.reset()
+    env.all_positions = env.data.xpos
+
+    env_copy = copy.deepcopy(env)
+
+    assert np.shares_memory(env_copy._target_pos, env_copy.data.site_xpos)
+    assert np.shares_memory(env_copy.init_left_pad, env_copy.data.xpos)
+    np.testing.assert_array_equal(env_copy.all_positions, env.all_positions)
