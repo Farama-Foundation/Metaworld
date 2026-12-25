@@ -785,22 +785,24 @@ def register_mw_envs() -> None:
 
     register(
         id="Meta-World/goal_hidden",
-        entry_point=lambda env_name, seed: ALL_V3_ENVIRONMENTS_GOAL_HIDDEN[
+        entry_point=lambda env_name, seed=None, **kwargs: ALL_V3_ENVIRONMENTS_GOAL_HIDDEN[
             env_name + "-goal-hidden" if "-goal-hidden" not in env_name else env_name
         ](  # type: ignore
             seed=seed,
+            **kwargs,
         ),
         kwargs={},
     )
 
     register(
         id="Meta-World/goal_observable",
-        entry_point=lambda env_name, seed: ALL_V3_ENVIRONMENTS_GOAL_OBSERVABLE[
+        entry_point=lambda env_name, seed=None, **kwargs: ALL_V3_ENVIRONMENTS_GOAL_OBSERVABLE[
             env_name + "-goal-observable"
             if "-goal-observable" not in env_name
             else env_name
         ](  # type: ignore
-            seed=seed
+            seed=seed,
+            **kwargs,
         ),
         kwargs={},
     )
