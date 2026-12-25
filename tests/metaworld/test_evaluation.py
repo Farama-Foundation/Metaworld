@@ -330,3 +330,25 @@ def test_evaluation_mixed_episode_endings_and_returns(shared_task):
     assert per_task == {task: 0.5 for task in expected}
     assert success == pytest.approx(0.5)
     assert returns == pytest.approx(4.25)
+
+
+def test_evaluation_restores_termination_after_agent_error():
+    class FailingAgent(_ZeroAgent):
+        def eval_action(self, observations):
+            raise RuntimeError("agent failed")
+
+    with closing(_fixed_outcome_envs([True], ["SawyerReachEnvV3"])) as envs:
+        assert envs.get_attr("terminate_on_success") == (False,)
+        with pytest.raises(RuntimeError, match="agent failed"):
+            evaluation.evaluation(FailingAgent(), envs, num_episodes=1)
+        assert envs.get_attr("terminate_on_success") == (False,)
+
+
+def test_evaluation_restores_termination_per_env():
+    with closing(
+        _fixed_outcome_envs([True, False], ["SawyerReachEnvV3", "SawyerPushEnvV3"])
+    ) as envs:
+        envs.set_attr("terminate_on_success", (True, False))
+        assert envs.get_attr("terminate_on_success") == (True, False)
+        evaluation.evaluation(_ZeroAgent(), envs, num_episodes=1)
+        assert envs.get_attr("terminate_on_success") == (True, False)
