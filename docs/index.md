@@ -14,7 +14,7 @@ Meta-World is an open-source simulated benchmark for meta-reinforcement learning
 ```
 
 ```{figure} _static/mt10.gif
-   :alt: REPLACE ME
+   :alt: Meta-World MT10 robotic manipulation tasks
    :width: 500
 ```
 
@@ -26,9 +26,9 @@ import metaworld
 
 env = gym.make('Meta-World/MT1', env_name='reach-v3')
 
-obs = env.reset()
+obs, info = env.reset()
 a = env.action_space.sample()
-next_obs, reward, terminate, truncate, info = env.step(a)
+next_obs, reward, terminated, truncated, info = env.step(a)
 
 ```
 
