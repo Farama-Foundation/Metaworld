@@ -55,12 +55,12 @@ Task identity is appended to observations as a one-hot vector by default (`use_o
 import gymnasium as gym
 import metaworld
 
-SEED = 0  # some seed number here
+seed = 0  # some seed number here
 env = gym.make('Meta-World/MT1', env_name='reach-v3', seed=seed)
 obs, info = env.reset()
 
 a = env.action_space.sample() # randomly sample an action
-obs, reward, truncate, terminate, info = env.step(a) # apply the randomly sampled action
+obs, reward, terminate, truncate, info = env.step(a) # apply the randomly sampled action
 ```
 
 ### MT10
@@ -78,12 +78,12 @@ obs, info = envs.reset() # reset all 10 environments
 
 a = envs.action_space.sample() # sample an action for each environment
 
-obs, reward, truncate, terminate, info = envs.step(a) # step all 10 environments
+obs, reward, terminate, truncate, info = envs.step(a) # step all 10 environments
 ```
 Alternatively, for users with more compute we also provide the asynchronous version of the MT10 benchmark where each environment is isolated in it's own process and must use inter-process messaging via pipes to communicate.
 
 ```python
-envs = gym.make_vec('Meta-World/MT10' vector_strategy='async', seed=seed) # this returns an Asynchronous Vector Environment with 10 environments
+envs = gym.make_vec('Meta-World/MT10', vector_strategy='async', seed=seed) # this returns an Asynchronous Vector Environment with 10 environments
 ```
 
 ### MT50
@@ -100,7 +100,7 @@ obs, info = envs.reset() # reset all 50 environments
 
 a = envs.action_space.sample() # sample an action for each environment
 
-obs, reward, truncate, terminate, info = envs.step(a) # step all 50 environments
+obs, reward, terminate, truncate, info = envs.step(a) # step all 50 environments
 ```
 
 ```python
@@ -118,8 +118,10 @@ import metaworld
 
 seed = 42
 
-train_envs = gym.make('Meta-World/ML1-train', env_name='reach-V3', seed=seed)
-test_envs = gym.make('Meta-World/ML1-test', env_name='reach-V3', seed=seed)
+# ML1 is a vector environment, so it is created with gym.make_vec.
+# meta_batch_size is the number of sub-environments and must split the task's goals evenly.
+train_envs = gym.make_vec('Meta-World/ML1-train', env_name='reach-v3', meta_batch_size=10, seed=seed)
+test_envs = gym.make_vec('Meta-World/ML1-test', env_name='reach-v3', meta_batch_size=10, seed=seed)
 
 # training procedure use train_envs
 # testing procedure use test_envs
@@ -134,8 +136,12 @@ Similar to the Multi-Task benchmarks, the ML10 and ML45 environments can be run 
 ```python
 import gymnasium as gym
 import metaworld
+
+seed = 42
+
 train_envs = gym.make_vec('Meta-World/ML10-train', vector_strategy='sync', seed=seed)
-test_envs = gym.make_vec('Meta-World/ML10-test', vector_strategy='sync', seed=seed)
+# 40 test goals for each of the 5 test tasks
+test_envs = gym.make_vec('Meta-World/ML10-test', vector_strategy='sync', seed=seed, total_tasks_per_cls=40)
 ```
 
 
@@ -144,8 +150,11 @@ test_envs = gym.make_vec('Meta-World/ML10-test', vector_strategy='sync', seed=se
 import gymnasium as gym
 import metaworld
 
-train_envs = gym.make_vec('Meta-World/ML45-train', vector_strategy='sync', seed=seed)
-test_envs = gym.make_vec('Meta-World/ML45-test', vector_strategy='sync', seed=seed)
+seed = 42
+
+# meta_batch_size must be a multiple of the number of tasks (45 train tasks, 5 test tasks)
+train_envs = gym.make_vec('Meta-World/ML45-train', vector_strategy='sync', seed=seed, meta_batch_size=45, total_tasks_per_cls=45)
+test_envs = gym.make_vec('Meta-World/ML45-test', vector_strategy='sync', seed=seed, meta_batch_size=45, total_tasks_per_cls=45)
 ```
 
 
@@ -154,14 +163,17 @@ Finally, we also provide support for creating custom benchmarks by combining any
 
 The prefix 'mt' will return environments that are goal observable for Multi-Task reinforcement learning, while the prefix 'ml' will return environments that are partially observable for Meta-reinforcement learning.
 Like the included MT and ML benchmarks, these environments can also be run in synchronous or asynchronous mode.
-In order to create a custom benchmark, the user must provide a list of environment names with the suffix '-V3'.
+In order to create a custom benchmark, the user must provide a list of environment names with the suffix '-v3'.
+A custom multi-task benchmark takes one list (`envs_list`), while a custom meta-learning benchmark takes separate `train_envs` and `test_envs` lists that must not share any task.
 
 ```python
 import gymnasium as gym
 import metaworld
 
-envs = gym.make_vec('Meta-World/custom-mt-envs', vector_strategy='sync', envs_list=['env_name_1-v3', 'env_name_2-v3', 'env_name_3-v3'], seed=seed)
-envs = gym.make_vec('Meta-World/custom-ml-envs', vector_strategy='sync', envs_list=['env_name_1-v3', 'env_name_2-v3', 'env_name_3-v3'], seed=seed)
+seed = 42
+
+envs = gym.make_vec('Meta-World/custom-mt-envs', vector_strategy='sync', envs_list=['reach-v3', 'push-v3', 'pick-place-v3'], seed=seed)
+envs = gym.make_vec('Meta-World/custom-ml-envs', vector_strategy='sync', train_envs=['reach-v3', 'push-v3'], test_envs=['pick-place-v3'], seed=seed)
 ```
 
 ## Arguments

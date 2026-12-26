@@ -7,16 +7,16 @@ Upon environment creation a user can select a render mode in ```('rgb_array', 'h
 For example:
 
 ```python
+import gymnasium as gym
 import metaworld
-import random
 
-env_name = '' # Pick an environment name
+env_name = 'reach-v3' # Pick an environment name
 
-render_mode = '' # set a render mode
+render_mode = 'rgb_array' # set a render mode: 'rgb_array' or 'human'
 
 env = gym.make('Meta-World/MT1', env_name=env_name, render_mode=render_mode)
 
-obs = env.reset()  # Reset environment
+obs, info = env.reset()  # Reset environment
 a = env.action_space.sample()  # Sample an action
 obs, reward, terminate, truncate, info = env.step(a)  # Step the environment with the sampled random action
 ```
@@ -26,9 +26,9 @@ obs, reward, terminate, truncate, info = env.step(a)  # Step the environment wit
 In addition to the base render functions, Meta-World supports multiple camera positions.
 
 ```python
-camera_name = '' # one of: ['corner', 'corner2', 'corner3', 'corner4', 'topview', 'behindGripper', 'gripperPOV']
+camera_name = 'corner' # one of: ['corner', 'corner2', 'corner3', 'corner4', 'topview', 'behindGripper', 'gripperPOV']
 
-env = gym.make(env_name=env_name, render_mode=render_mode, camera_name=camera_name)
+env = gym.make('Meta-World/MT1', env_name=env_name, render_mode=render_mode, camera_name=camera_name)
 
 ```
 
@@ -36,9 +36,9 @@ The ID of the camera (from Mujoco) can also be passed.
 
 ```python
 
-camera_id = '' # this is an integer that represents the camera ID from Mujoco
+camera_id = 1 # this is an integer that represents the camera ID from Mujoco
 
-env = gym.make(env_name=env_name, render_mode=render_mode, camera_id=camera_id)
+env = gym.make('Meta-World/MT1', env_name=env_name, render_mode=render_mode, camera_id=camera_id)
 
 ```
 

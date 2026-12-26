@@ -28,6 +28,7 @@ done = False
 
 while not done:
     a = policy.get_action(obs)
-    obs, _, _, _, info = env.step(a)
-    done = int(info['success']) == 1
+    obs, _, terminated, truncated, info = env.step(a)
+    # stop on success, or when the episode hits its step limit (the env must be reset after that)
+    done = int(info['success']) == 1 or terminated or truncated
 ```
