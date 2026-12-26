@@ -1,6 +1,6 @@
 [![Python](https://img.shields.io/pypi/pyversions/metaworld.svg)](https://pypi.org/project/metaworld/)
-[![PyPI](https://badge.fury.io/py/metaworld.svg)](https://pypi.org/project/metaworld/)
-[![arXiv](https://img.shields.io/badge/arXiv-2505.11289-b31b1b.svg)](https://arxiv.org/pdf/2505.11289)
+[![PyPI version](https://img.shields.io/pypi/v/metaworld.svg)](https://pypi.org/project/metaworld/)
+[![Tests](https://img.shields.io/github/actions/workflow/status/Farama-Foundation/Metaworld/build.yml?branch=main&label=tests)](https://github.com/Farama-Foundation/Metaworld/actions/workflows/build.yml)
 [![pre-commit](https://img.shields.io/badge/pre--commit-enabled-brightgreen?logo=pre-commit&logoColor=white)](https://pre-commit.com/)
 [![Code style: black](https://img.shields.io/badge/code%20style-black-000000.svg)](https://github.com/psf/black)
 
@@ -16,7 +16,7 @@
 
 Meta-World is a benchmark for multi-task and meta-reinforcement learning across 50 robotic manipulation tasks. Its [Gymnasium](https://gymnasium.farama.org/) environments let you evaluate how well a policy transfers to new tasks and goals.
 
-[Documentation](https://metaworld.farama.org/) · [PyPI](https://pypi.org/project/metaworld/) · [Contributing](CONTRIBUTING.md) · [Issues](https://github.com/Farama-Foundation/Metaworld/issues) · [Farama Discord](https://discord.gg/PfR7a79FpQ)
+[Documentation](https://metaworld.farama.org/) · [PyPI](https://pypi.org/project/metaworld/) · [arXiv](https://arxiv.org/pdf/2505.11289) · [Contributing](CONTRIBUTING.md) · [Issues](https://github.com/Farama-Foundation/Metaworld/issues) · [Farama Discord](https://discord.gg/PfR7a79FpQ)
 
 ## Installation
 
