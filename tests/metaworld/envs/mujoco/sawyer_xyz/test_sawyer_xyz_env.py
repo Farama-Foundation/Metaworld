@@ -1,6 +1,8 @@
 import random
 
+import mujoco
 import numpy as np
+import pytest
 
 import metaworld
 
@@ -43,3 +45,30 @@ def test_reset_returns_same_obj_and_goal():
             violating_envs_goals.append(env_name)
     assert not violating_envs_obs
     assert not violating_envs_goals
+
+
+@pytest.mark.parametrize(
+    "env_name,joint",
+    [
+        ("lever-pull-v3", "LeverAxis"),
+        ("button-press-v3", "btnbox_joint"),
+        ("button-press-wall-v3", "btnbox_joint"),
+        ("button-press-topdown-v3", "btnbox_joint"),
+        ("button-press-topdown-wall-v3", "btnbox_joint"),
+    ],
+)
+def test_goal_reachable_within_joint_limits(env_name, joint):
+    """Success must be possible without pushing through a soft joint limit."""
+    benchmark = metaworld.MT1(env_name, seed=7)
+    env = benchmark.train_classes[env_name]()
+    try:
+        env.set_task(benchmark.train_tasks[0])
+        obs, _ = env.reset()
+        action = np.zeros(env.action_space.shape, dtype=np.float32)
+        assert not env.evaluate_state(obs, action)[1]["success"]
+
+        env.data.joint(joint).qpos[:] = env.model.joint(joint).range[0]
+        mujoco.mj_forward(env.model, env.data)
+        assert env.evaluate_state(env._get_obs(), action)[1]["success"]
+    finally:
+        env.close()
