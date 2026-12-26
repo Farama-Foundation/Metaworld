@@ -39,7 +39,7 @@ Push a button on the coffee machine. Randomize the position of the coffee machin
 Pull a handle up sideways. Randomize the handle positions
 
 ## Basketball
-Dunk the basketball into the basket. Randomize basketball and basket positions
+Pick up the basketball and hold it just above the hoop. Success does not require the ball to pass through the hoop. Randomize basketball and basket positions
 
 ## Pull with stick
 Grasp a stick and pull a box with the stick. Randomize stick positions
