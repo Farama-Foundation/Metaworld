@@ -111,7 +111,7 @@ class SawyerFaucetOpenEnvV3(SawyerXYZEnv):
         self._target_pos = self.obj_init_pos + np.array(
             [+self._handle_length, 0.0, 0.125]
         )
-        self.model.site("goal_open").pos = self._target_pos
+        self._set_world_target_sites()
 
         assert self._target_pos is not None and self.obj_init_pos is not None
         self.maxPullDist = np.linalg.norm(self._target_pos - self.obj_init_pos)

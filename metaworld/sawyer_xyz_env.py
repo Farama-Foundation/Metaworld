@@ -383,6 +383,13 @@ class SawyerXYZEnv(SawyerMocapBase, EzPickle):
 
         self.data.site(name).xpos = pos[:3]
 
+    def _set_world_target_sites(self) -> None:
+        """Place target sites attached to the world body during reset."""
+        for name, pos in self._target_site_config:
+            # Set the current pose and its source for subsequent mj_forward calls.
+            self.model.site(name).pos = pos
+            self._set_pos_site(name, pos)
+
     @property
     def _target_site_config(self) -> list[tuple[str, npt.NDArray[Any]]]:
         """Retrieves site name(s) and position(s) corresponding to env targets."""
