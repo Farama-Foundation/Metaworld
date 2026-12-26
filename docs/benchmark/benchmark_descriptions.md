@@ -44,6 +44,13 @@ The **MT50** evaluation uses all 50 Meta-World tasks.
 This is the most challenging multi-task setting and involves no evaluation on test tasks.
 As with **MT10**, the policy is provided with a one-hot vector indicating the current task, and object and goal positions are fixed.
 
+```{figure} ../_static/mt50.gif
+   :alt: Multi-Task 50
+   :width: 700
+
+   The scripted [expert policies](expert_trajectories) on all 50 tasks.
+```
+
 See [Task Descriptions](task_descriptions) for more details.
 
 ## Meta-Learning Problems
