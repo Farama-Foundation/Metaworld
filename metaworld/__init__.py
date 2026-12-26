@@ -430,7 +430,10 @@ def _init_each_env(
     )
     if seed is not None:
         env.seed(seed)  # type: ignore
-    env = gym.wrappers.TimeLimit(env, max_episode_steps or env.max_path_length)  # type: ignore
+    if max_episode_steps:
+        # the env truncates and refuses steps at its own horizon, so move it too
+        env.max_path_length = max_episode_steps  # type: ignore
+    env = gym.wrappers.TimeLimit(env, env.max_path_length)  # type: ignore
     env = AutoTerminateOnSuccessWrapper(env)
     env.toggle_terminate_on_success(terminate_on_success)
     if use_one_hot:

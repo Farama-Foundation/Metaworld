@@ -105,6 +105,19 @@ def test_mt1(env_name: str):
     assert not env.unwrapped._partially_observable
 
 
+@pytest.mark.parametrize("max_episode_steps", [200, 600])
+def test_max_episode_steps(max_episode_steps: int):
+    envs = gym.make_vec("Meta-World/MT10", seed=0, max_episode_steps=max_episode_steps)
+    envs.reset(seed=0)
+    actions = np.zeros(envs.action_space.shape)
+    for step in range(1, max_episode_steps + 1):
+        _, _, _, truncated, _ = envs.step(actions)
+        if step < max_episode_steps:
+            assert not truncated.any(), step
+    assert truncated.all()
+    envs.close()
+
+
 @pytest.mark.parametrize("env_name", ALL_V3_ENVIRONMENTS_GOAL_HIDDEN.keys())
 def test_goal_hidden(env_name: str):
     env = gym.make("Meta-World/goal_hidden", env_name=env_name, seed=None)
