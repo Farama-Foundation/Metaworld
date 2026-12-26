@@ -112,10 +112,10 @@ html_theme_options = {
         "Collections of robotics environments geared towards "
         "benchmarking multi-task and meta reinforcement learning"
     ),
-    "image": "img/metaworld_black-github.png",
+    "image": "img/metaworld-text-transparent.png",
     "versioning": True,
     "source_repository": "https://github.com/Farama-Foundation/Metaworld/",
-    "source_branch": "master",
+    "source_branch": "main",
     "source_directory": "docs/",
 }
 
