@@ -29,7 +29,7 @@ dependencies = [
     "gymnasium>=1.1",
     "mujoco==3.3.0; python_version < '3.14'",
     "mujoco>=3.3.0,<4; python_version >= '3.14'",
-    "numpy>=1.18",
+    "numpy>=2.0",
     "scipy>=1.4.1",
     "imageio"
 ]
