@@ -30,13 +30,13 @@ dependencies = [
     "mujoco==3.3.0; python_version < '3.14'",
     "mujoco>=3.3.0,<4; python_version >= '3.14'",
     "numpy>=2.0",
-    "scipy>=1.4.1",
+    "scipy>=1.13.0",
     "imageio"
 ]
 
 [project.optional-dependencies]
 # Update dependencies in `all` if any are added or removed
-testing = ["ipdb", "memory_profiler", "pyquaternion==0.9.5", "pytest>=4.4.0"]
+testing = ["ipdb", "memory_profiler", "pyquaternion==0.9.5", "pytest>=6.2.4"]
 dev = ["black", "isort", "mypy"]
 
 [project.urls]
