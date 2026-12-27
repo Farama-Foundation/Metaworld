@@ -54,7 +54,7 @@ repos:
       - id: mypy
         exclude: docs/
         args: [--ignore-missing-imports]
-        additional_dependencies: [numpy==1.26.1]
+        additional_dependencies: [numpy==2.0.2]
 #  - repo: https://github.com/pycqa/pydocstyle
 #    rev: 6.3.0
 #    hooks:
