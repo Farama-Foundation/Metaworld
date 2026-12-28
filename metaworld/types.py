@@ -23,8 +23,7 @@ XYZ: TypeAlias = "Tuple[float, float, float]"
 
 class EnvironmentStateDict(TypedDict):
     state: dict[str, Any]
-    mjb: str
-    mocap: tuple[npt.NDArray[np.float64], npt.NDArray[np.float64]]
+    views: dict[str, tuple[str, int]]
 
 
 class ObservationDict(TypedDict):

@@ -11,6 +11,7 @@ import mujoco
 import numpy as np
 import numpy.typing as npt
 from gymnasium.envs.mujoco import MujocoEnv as mjenv_gym
+from gymnasium.envs.mujoco.mujoco_rendering import MujocoRenderer
 from gymnasium.spaces import Box, Discrete, Space
 from gymnasium.utils import seeding
 from gymnasium.utils.ezpickle import EzPickle
@@ -110,25 +111,38 @@ class SawyerMocapBase(mjenv_gym):
         """Returns the full state of the environment as a dict.
 
         Returns:
-            A dictionary containing the env state from the `__dict__` method, the model name (path) and the mocap state `(qpos, qvel)`.
+            A dictionary containing the env state from the `__dict__` method (without the renderer) and the attributes that are rows of `data.xpos` or `data.site_xpos`.
         """
         state = self.__dict__.copy()
-        return {"state": state, "mjb": self.model_name, "mocap": self.get_env_state()}
+        del state["mujoco_renderer"]
+        # copying or pickling an array view detaches it from `data`
+        views = {
+            name: (field, index)
+            for name, value in state.items()
+            if isinstance(value, np.ndarray)
+            for field in ("xpos", "site_xpos")
+            for index, row in enumerate(getattr(self.data, field))
+            if value.__array_interface__ == row.__array_interface__
+        }
+        return {"state": state, "views": views}
 
     def __setstate__(self, state: EnvironmentStateDict) -> None:
         """Sets the state of the environment from a dict exported through `__getstate__()`.
 
         Args:
-            state: A dictionary containing the env state from the `__dict__` method, the model name (path) and the mocap state `(qpos, qvel)`.
+            state: A dictionary containing the env state from the `__dict__` method and the attributes that are rows of `data.xpos` or `data.site_xpos`.
         """
         self.__dict__ = state["state"]
-        mjenv_gym.__init__(
-            self,
-            state["mjb"],
-            frame_skip=self.frame_skip,
-            observation_space=self.sawyer_observation_space,
+        for name, (field, index) in state["views"].items():
+            setattr(self, name, getattr(self.data, field)[index])
+        self.mujoco_renderer = MujocoRenderer(
+            self.model,
+            self.data,
+            width=self.width,
+            height=self.height,
+            camera_id=self.camera_id,
+            camera_name=self.camera_name,
         )
-        self.set_env_state(state["mocap"])
 
     def reset_mocap_welds(self) -> None:
         """Resets the mocap welds that we use for actuation."""
