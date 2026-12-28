@@ -165,16 +165,17 @@ class SawyerPegInsertionSideEnvV3(SawyerXYZEnv):
         self, action: npt.NDArray[Any], obs: npt.NDArray[np.float64]
     ) -> tuple[float, float, float, float, float, float, float, float]:
         assert self._target_pos is not None and self.obj_init_pos is not None
+        obj_head = self._get_site_pos("pegHead")
+        target = self._target_pos
+        scale = np.array([1.0, 2.0, 2.0])
+        #  force agent to pick up object then insert
+        obj_to_target = float(np.linalg.norm((obj_head - target) * scale))
+
         if self.reward_function_version == "v2":
             tcp = self.tcp_center
             obj = obs[4:7]
-            obj_head = self._get_site_pos("pegHead")
             tcp_opened: float = obs[3]
-            target = self._target_pos
             tcp_to_obj = float(np.linalg.norm(obj - tcp))
-            scale = np.array([1.0, 2.0, 2.0])
-            #  force agent to pick up object then insert
-            obj_to_target = float(np.linalg.norm((obj_head - target) * scale))
 
             in_place_margin = float(
                 np.linalg.norm((self.peg_head_pos_init - target) * scale)
@@ -327,4 +328,4 @@ class SawyerPegInsertionSideEnvV3(SawyerXYZEnv):
             assert (placeRew >= 0) and (pickRew >= 0)
             reward = reachRew + pickRew + placeRew
 
-            return float(reward), 0.0, 0.0, float(placingDist), 0.0, 0.0, 0.0, 0.0
+            return float(reward), 0.0, 0.0, obj_to_target, 0.0, 0.0, 0.0, 0.0
