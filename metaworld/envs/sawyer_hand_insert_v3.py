@@ -132,10 +132,10 @@ class SawyerHandInsertEnvV3(SawyerXYZEnv):
         assert (
             self._target_pos is not None
         ), "`reset_model()` must be called before `compute_reward()`."
-        if self.reward_function_version == "v2":
-            obj = obs[4:7]
+        obj = obs[4:7]
+        target_to_obj = float(np.linalg.norm(obj - self._target_pos))
 
-            target_to_obj = float(np.linalg.norm(obj - self._target_pos))
+        if self.reward_function_version == "v2":
             target_to_obj_init = float(
                 np.linalg.norm(self.obj_init_pos - self._target_pos)
             )
@@ -204,7 +204,7 @@ class SawyerHandInsertEnvV3(SawyerXYZEnv):
                 float(reward),
                 0.0,
                 0.0,
-                float(np.linalg.norm(self.obj_init_pos - self._target_pos)),
+                target_to_obj,
                 0.0,
                 0.0,
             )
