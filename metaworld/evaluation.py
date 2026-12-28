@@ -73,10 +73,11 @@ def evaluation(
         dones = np.logical_or(terminations, truncations)
         agent.reset(dones)
 
+        episode_infos = infos.get("final_info", infos)
         for i, env_ended in enumerate(dones):
             if env_ended and len(env_returns[i]) < num_episodes:
-                env_returns[i].append(float(infos["final_info"]["episode"]["r"][i]))
-                env_successes[i] += int(infos["final_info"]["success"][i])
+                env_returns[i].append(float(episode_infos["episode"]["r"][i]))
+                env_successes[i] += int(episode_infos["success"][i])
 
     episodic_returns: dict[str, list[float]] = {
         task_name: [

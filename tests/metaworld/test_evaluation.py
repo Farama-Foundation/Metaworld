@@ -199,7 +199,9 @@ class _ZeroAgent:
         pass
 
 
-def _fixed_outcome_envs(outcomes, task_names):
+def _fixed_outcome_envs(
+    outcomes, task_names, autoreset_mode=gym.vector.AutoresetMode.SAME_STEP
+):
     return gym.vector.SyncVectorEnv(
         [
             lambda s=s, n=n: gym.wrappers.RecordEpisodeStatistics(
@@ -207,16 +209,22 @@ def _fixed_outcome_envs(outcomes, task_names):
             )
             for s, n in zip(outcomes, task_names)
         ],
-        autoreset_mode=gym.vector.AutoresetMode.SAME_STEP,
+        autoreset_mode=autoreset_mode,
     )
 
 
-def test_evaluation_counts_episodes_per_env():
+@pytest.mark.parametrize(
+    "autoreset_mode",
+    [gym.vector.AutoresetMode.SAME_STEP, gym.vector.AutoresetMode.NEXT_STEP],
+)
+def test_evaluation_counts_episodes_per_env(autoreset_mode):
     # Four envs (goals) of one task, as in ML1: one succeeds immediately, three
     # never do. Each env must contribute its own first `num_episodes` episodes
     # -> 1/4, not the first episodes to finish for the task (which would all be
     # the fast successes -> 1.0).
-    envs = _fixed_outcome_envs([True, False, False, False], ["SawyerReachEnvV3"] * 4)
+    envs = _fixed_outcome_envs(
+        [True, False, False, False], ["SawyerReachEnvV3"] * 4, autoreset_mode
+    )
     (
         mean_success_rate,
         _,
