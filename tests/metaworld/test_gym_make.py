@@ -14,6 +14,7 @@ from metaworld.env_dict import (
     ALL_V3_ENVIRONMENTS_GOAL_HIDDEN,
     ALL_V3_ENVIRONMENTS_GOAL_OBSERVABLE,
     ML10_V3,
+    ML25_V3,
     ML45_V3,
     MT10_V3,
     MT50_V3,
@@ -153,6 +154,16 @@ def test_ml1(env_name, split, vector_strategy):
 
     partially_observable = all(envs.get_attr("_partially_observable"))
     assert partially_observable
+
+
+@pytest.mark.parametrize(
+    "env_dict,train_size", [(ML10_V3, 10), (ML25_V3, 25), (ML45_V3, 45)]
+)
+def test_ml_held_out_tasks(env_dict: TrainTestEnvDict, train_size: int):
+    assert len(env_dict["train"]) == train_size
+    assert len(env_dict["test"]) == 5
+    assert set(env_dict["train"]).isdisjoint(env_dict["test"])
+    assert set(env_dict["train"].values()).isdisjoint(env_dict["test"].values())
 
 
 @pytest.mark.parametrize("benchmark,env_dict", (("ML10", ML10_V3), ("ML45", ML45_V3)))

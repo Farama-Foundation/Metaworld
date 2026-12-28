@@ -405,7 +405,7 @@ ML25_V3 = _get_train_test_env_dict(
         "dial-turn-v3",
     ],
     test_env_names=[
-        "basketball-v3",
+        "soccer-v3",
         "door-close-v3",
         "shelf-place-v3",
         "sweep-v3",
