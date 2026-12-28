@@ -101,7 +101,7 @@ class SawyerLeverPullEnvV3(SawyerXYZEnv):
         return reward, info
 
     def _get_id_main_object(self) -> int:
-        return self.model.geom_name2id("objGeom")
+        return self.model.geom("objGeom").id
 
     def _get_pos_objects(self) -> npt.NDArray[Any]:
         return self._get_site_pos("leverStart")

@@ -99,7 +99,7 @@ class SawyerNutAssemblyEnvV3(SawyerXYZEnv):
 
     def _get_id_main_object(self) -> int:
         """TODO: Reggie"""
-        return self.model.geom_name2id("WrenchHandle")
+        return self.model.geom("WrenchHandle").id
 
     def _get_pos_objects(self) -> npt.NDArray[Any]:
         return self.data.site("RoundNut-8").xpos

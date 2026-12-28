@@ -100,7 +100,7 @@ class SawyerNutDisassembleEnvV3(SawyerXYZEnv):
         return [("pegTop", self._target_pos)]
 
     def _get_id_main_object(self) -> int:
-        return self.model.geom_name2id("WrenchHandle")
+        return self.model.geom("WrenchHandle").id
 
     def _get_pos_objects(self) -> npt.NDArray[Any]:
         return self._get_site_pos("RoundNut-8")
