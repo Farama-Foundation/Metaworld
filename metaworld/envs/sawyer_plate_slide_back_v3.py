@@ -111,7 +111,6 @@ class SawyerPlateSlideBackEnvV3(SawyerXYZEnv):
         rand_vec = self._get_state_rand_vec()
         self.obj_init_pos = rand_vec[:3]
         self._target_pos = rand_vec[3:]
-        self.data.body("puck_goal").xpos = self._target_pos
         self._set_obj_xyz(np.array([0, 0.15]))
 
         self.model.site("goal").pos = self._target_pos
