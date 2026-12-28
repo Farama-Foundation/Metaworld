@@ -7,6 +7,7 @@ import numpy as np
 import numpy.typing as npt
 
 from metaworld.env_dict import ALL_V3_ENVIRONMENTS
+from metaworld.types import QueryableVectorEnv
 
 
 class Agent(Protocol):
@@ -36,8 +37,9 @@ class MetaLearningAgent(Agent, Protocol):
 
 
 def _get_task_names(
-    envs: gym.vector.SyncVectorEnv | gym.vector.AsyncVectorEnv,
+    envs: gym.vector.VectorEnv,
 ) -> list[str]:
+    assert isinstance(envs, QueryableVectorEnv)
     metaworld_cls_to_task_name = {v.__name__: k for k, v in ALL_V3_ENVIRONMENTS.items()}
     return [
         metaworld_cls_to_task_name[task_name]
@@ -47,37 +49,50 @@ def _get_task_names(
 
 def evaluation(
     agent: Agent,
-    eval_envs: gym.vector.SyncVectorEnv | gym.vector.AsyncVectorEnv,
+    eval_envs: gym.Env | gym.vector.VectorEnv,
     num_episodes: int = 50,
 ) -> tuple[float, float, dict[str, float], dict[str, list[float]]]:
-    terminate_on_success = np.all(eval_envs.get_attr("terminate_on_success")).item()
-    eval_envs.call("toggle_terminate_on_success", True)
+    vec_envs: gym.vector.VectorEnv
+    if isinstance(eval_envs, gym.vector.VectorEnv):
+        vec_envs = eval_envs
+    else:
+        eval_env = eval_envs
+        vec_envs = gym.vector.SyncVectorEnv(
+            [lambda: eval_env], autoreset_mode=gym.vector.AutoresetMode.SAME_STEP
+        )
+
+    assert isinstance(vec_envs, QueryableVectorEnv)
+
+    terminate_on_success = np.all(vec_envs.get_attr("terminate_on_success")).item()
+    vec_envs.call("toggle_terminate_on_success", True)
 
     obs: npt.NDArray[np.float64]
-    obs, _ = eval_envs.reset()
-    agent.reset(np.ones(eval_envs.num_envs, dtype=np.bool_))
+    obs, _ = vec_envs.reset()
+    agent.reset(np.ones(vec_envs.num_envs, dtype=np.bool_))
 
-    task_names = _get_task_names(eval_envs)
+    task_names = _get_task_names(vec_envs)
     # Count the first `num_episodes` episodes of EACH env (i.e. of each goal), not
     # the first `num_episodes` episodes to finish per task name. Several envs share
     # a task name in the meta-learning benchmarks (all of them in ML1), and with
     # terminate_on_success the successful episodes finish first, so counting in
     # completion order per task name biases the scored subset toward successes.
-    env_successes = np.zeros(eval_envs.num_envs, dtype=np.float64)
-    env_returns: list[list[float]] = [[] for _ in range(eval_envs.num_envs)]
+    env_successes = np.zeros(vec_envs.num_envs, dtype=np.float64)
+    env_returns: list[list[float]] = [[] for _ in range(vec_envs.num_envs)]
 
     while not all(len(r) >= num_episodes for r in env_returns):
         actions = agent.eval_action(obs)
-        obs, _, terminations, truncations, infos = eval_envs.step(actions)
+        obs, _, terminations, truncations, infos = vec_envs.step(actions)
 
         dones = np.logical_or(terminations, truncations)
         agent.reset(dones)
 
         for i, env_ended in enumerate(dones):
             if env_ended and len(env_returns[i]) < num_episodes:
-                env_returns[i].append(float(infos["final_info"]["episode"]["r"][i]))
-                env_successes[i] += int(infos["final_info"]["success"][i])
+                final_info = infos.get("final_info", infos)
+                env_returns[i].append(float(final_info["episode"]["r"][i]))
+                env_successes[i] += int(final_info["success"][i])
 
+    task_names_unique = list(dict.fromkeys(task_names))
     episodic_returns: dict[str, list[float]] = {
         task_name: [
             ret
@@ -85,7 +100,7 @@ def evaluation(
             if name == task_name
             for ret in env_returns[i]
         ]
-        for task_name in set(task_names)
+        for task_name in task_names_unique
     }
     success_rate_per_task = {
         task_name: float(
@@ -97,18 +112,18 @@ def evaluation(
                 ]
             )
         )
-        for task_name in set(task_names)
+        for task_name in task_names_unique
     }
     # Each scored goal/episode has equal weight, as in the documented
     # num_episodes * num_envs denominator, even with unequal envs per task.
-    mean_success_rate = np.mean(env_successes / num_episodes)
-    mean_returns = np.mean(np.concatenate(list(episodic_returns.values())))
+    mean_success_rate = float(np.mean(env_successes / num_episodes))
+    mean_returns = float(np.mean(env_returns))
 
-    eval_envs.call("toggle_terminate_on_success", terminate_on_success)
+    vec_envs.call("toggle_terminate_on_success", terminate_on_success)
 
     return (
-        float(mean_success_rate),
-        float(mean_returns),
+        mean_success_rate,
+        mean_returns,
         success_rate_per_task,
         episodic_returns,
     )
@@ -116,19 +131,21 @@ def evaluation(
 
 def metalearning_evaluation(
     agent: MetaLearningAgent,
-    eval_envs: gym.vector.SyncVectorEnv | gym.vector.AsyncVectorEnv,
+    eval_envs: gym.vector.VectorEnv,
     num_evals: int = 10,  # Assuming 40 goals per test task and meta batch size of 20
     adaptation_steps: int = 1,
     adaptation_episodes: int = 10,
     evaluation_episodes: int = 3,
 ) -> tuple[float, float, dict[str, float]]:
+    assert isinstance(eval_envs, QueryableVectorEnv)
+
     eval_envs.call("toggle_sample_tasks_on_reset", False)
     eval_envs.call("toggle_terminate_on_success", False)
-    task_names = _get_task_names(eval_envs)
+    task_names_unique = list(dict.fromkeys(_get_task_names(eval_envs)))
 
     total_mean_success_rate = 0.0
     total_mean_return = 0.0
-    success_rate_per_task = np.zeros((num_evals, len(set(task_names))))
+    success_rate_per_task = np.zeros((num_evals, len(task_names_unique)))
 
     for i in range(num_evals):
         obs: npt.NDArray[np.float64]
@@ -166,11 +183,15 @@ def metalearning_evaluation(
         )
         total_mean_success_rate += mean_success_rate
         total_mean_return += mean_return
-        success_rate_per_task[i] = np.array(list(_success_rate_per_task.values()))
+        success_rate_per_task[i] = np.array(
+            [_success_rate_per_task[task_name] for task_name in task_names_unique]
+        )
 
-    success_rates = (success_rate_per_task).mean(axis=0)
+    # Env class / task success rates for logs only
+    mean_success_rate_per_task = (success_rate_per_task).mean(axis=0)
     task_success_rates = {
-        task_name: success_rates[i] for i, task_name in enumerate(set(task_names))
+        task_name: float(mean_success_rate_per_task[i])
+        for i, task_name in enumerate(task_names_unique)
     }
 
     return (
