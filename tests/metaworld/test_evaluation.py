@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 import random
 from contextlib import closing
 
@@ -83,6 +84,10 @@ class RemovePartialObservabilityWrapper(gym.vector.VectorWrapper):
         return super().step(actions)
 
 
+@pytest.mark.skipif(
+    os.environ.get("METAWORLD_SKIP_MT50_EVAL") == "true",
+    reason="CI runs the full MT50 evaluation once per workflow",
+)
 def test_evaluation():
     SEED = 42
     max_episode_steps = 300  # To speed up the test
