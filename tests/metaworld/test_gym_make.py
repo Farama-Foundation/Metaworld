@@ -155,6 +155,37 @@ def test_ml1(env_name, split, vector_strategy):
     assert partially_observable
 
 
+@pytest.mark.parametrize(
+    "benchmark,kwargs",
+    (
+        ("ML1-train", {"env_name": "reach-v3", "meta_batch_size": 2}),
+        ("ML10-train", {"meta_batch_size": 20}),
+    ),
+)
+def test_ml_checkpoint_restores_every_env(benchmark: str, kwargs: dict):
+    """Envs of the same class hold different goals, so each needs its own state."""
+    kwargs = {"total_tasks_per_cls": 10, **kwargs}
+    envs = gym.make_vec(f"Meta-World/{benchmark}", seed=1, **kwargs)
+    # Another seed, so that nothing matches unless it was restored
+    restored = gym.make_vec(f"Meta-World/{benchmark}", seed=2, **kwargs)
+    try:
+        envs.call("sample_tasks")
+        restored.call("load_checkpoint", envs.call("get_checkpoint"))
+        assert restored.get_attr("tasks") == envs.get_attr("tasks")
+
+        # One more draw than an env has goals, so that the shuffle is covered too
+        for _ in range(len(envs.get_attr("tasks")[0]) + 1):
+            envs.call("sample_tasks")
+            restored.call("sample_tasks")
+            for goal, restored_goal in zip(
+                envs.get_attr("_last_rand_vec"), restored.get_attr("_last_rand_vec")
+            ):
+                np.testing.assert_array_equal(restored_goal, goal)
+    finally:
+        envs.close()
+        restored.close()
+
+
 @pytest.mark.parametrize("benchmark,env_dict", (("ML10", ML10_V3), ("ML45", ML45_V3)))
 @pytest.mark.parametrize("split", ("train", "test"))
 @pytest.mark.parametrize("vector_strategy", ("sync", "async"))
