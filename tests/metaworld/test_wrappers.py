@@ -5,7 +5,11 @@ import numpy as np
 import pytest
 
 import metaworld  # noqa: F401
-from metaworld.wrappers import OneHotWrapper, RNNBasedMetaRLWrapper
+from metaworld.wrappers import (
+    AutoTerminateOnSuccessWrapper,
+    OneHotWrapper,
+    RNNBasedMetaRLWrapper,
+)
 
 
 def _make_env() -> gym.Env:
@@ -73,3 +77,43 @@ def test_rnn_wrapper_observation_is_inside_its_space():
     assert wrapped.observation_space.contains(obs)
 
     env.close()
+
+
+@pytest.mark.parametrize(
+    "terminated, truncated, success, enabled, expected_termination",
+    [
+        (True, False, False, True, True),
+        (False, False, True, True, True),
+        (False, True, False, True, False),
+        (False, False, True, False, False),
+    ],
+)
+def test_auto_terminate_on_success_preserves_inner_termination(
+    terminated, truncated, success, enabled, expected_termination
+):
+    class OneStepEnv(gym.Env):
+        observation_space = gym.spaces.Box(0.0, 1.0, shape=(1,))
+        action_space = gym.spaces.Discrete(1)
+
+        def reset(self, *, seed=None, options=None):
+            super().reset(seed=seed)
+            return np.zeros(1, dtype=np.float32), {}
+
+        def step(self, action):
+            return (
+                np.ones(1, dtype=np.float32),
+                0.0,
+                terminated,
+                truncated,
+                {"success": success},
+            )
+
+    env = AutoTerminateOnSuccessWrapper(OneStepEnv())
+    try:
+        env.toggle_terminate_on_success(enabled)
+        env.reset()
+        _, _, actual_termination, actual_truncation, _ = env.step(0)
+        assert actual_termination == expected_termination
+        assert actual_truncation == truncated
+    finally:
+        env.close()
