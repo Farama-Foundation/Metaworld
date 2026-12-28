@@ -123,6 +123,26 @@ def test_goal_observable(env_name: str):
     assert not env.unwrapped._partially_observable
 
 
+@pytest.mark.parametrize("env_id", ("goal_hidden", "goal_observable"))
+def test_single_goal_render(env_id: str):
+    env = gym.make(f"Meta-World/{env_id}", env_name="reach-v3", render_mode="rgb_array")
+    env.reset()
+    assert np.shape(env.render()) == (480, 480, 3)
+    env.close()
+
+    env = gym.make(
+        f"Meta-World/{env_id}",
+        env_name="reach-v3",
+        render_mode="rgb_array",
+        camera_name="corner",
+        width=64,
+        height=48,
+    )
+    env.reset()
+    assert np.shape(env.render()) == (48, 64, 3)
+    env.close()
+
+
 @pytest.mark.parametrize("env_name", ALL_V3_ENVIRONMENTS.keys())
 @pytest.mark.parametrize("split", ("train", "test"))
 @pytest.mark.parametrize("vector_strategy", ("sync", "async"))
