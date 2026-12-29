@@ -309,13 +309,26 @@ class SawyerXYZEnv(SawyerMocapBase, EzPickle):
         self._last_rand_vec = data["rand_vec"]
         del data["rand_vec"]
         new_observability = data["partially_observable"]
-        if new_observability != self._partially_observable:
-            # Force recomputation of the observation space
-            # See https://docs.python.org/3/library/functools.html#functools.cached_property
-            del self.sawyer_observation_space
+        observability_changed = new_observability != self._partially_observable
         self._partially_observable = new_observability
         del data["partially_observable"]
         self._set_task_inner(**data)
+        # Gymnasium stored the Box built at construction. Deleting the cached
+        # property leaves that Box, including zero goal bounds, on the env.
+        if observability_changed:
+            self._install_observation_space()
+
+    def _install_observation_space(self) -> None:
+        """Publish the Box for the current observability.
+
+        ``sawyer_observation_space`` is cached, and ``MujocoEnv`` keeps a
+        separate ``observation_space`` from construction. Both have to follow
+        ``_partially_observable`` or a fully observable task still advertises
+        a goal range of zeros.
+        """
+        if "sawyer_observation_space" in self.__dict__:
+            del self.sawyer_observation_space
+        self.observation_space = self.sawyer_observation_space
 
     def set_xyz_action(self, action: npt.NDArray[Any]) -> None:
         """Adjusts the position of the mocap body from the given action.
