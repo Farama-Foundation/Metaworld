@@ -111,7 +111,8 @@ class SawyerCoffeePushEnvV3(SawyerXYZEnv):
         qpos = self.data.qpos.flatten()
         qvel = self.data.qvel.flatten()
         qpos[0:3] = pos.copy()
-        qvel[9:15] = 0
+        # The mug's free joint precedes the robot in sawyer_coffee.xml.
+        qvel[:6] = 0
         self.set_state(qpos, qvel)
 
     def reset_model(self) -> npt.NDArray[np.float64]:
