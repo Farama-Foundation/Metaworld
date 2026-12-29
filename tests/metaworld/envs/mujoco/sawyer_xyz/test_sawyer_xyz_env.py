@@ -1,8 +1,27 @@
 import random
 
 import numpy as np
+import pytest
 
 import metaworld
+
+
+@pytest.mark.parametrize("task", ["coffee-button", "coffee-pull", "coffee-push"])
+def test_coffee_mug_velocity_reset(task):
+    env_cls = metaworld.ALL_V3_ENVIRONMENTS_GOAL_OBSERVABLE[
+        f"{task}-v3-goal-observable"
+    ]
+    with env_cls(seed=42) as env:
+        env.reset()
+        mug = env.data.joint(env.model.body("obj").jntadr[0])
+        np.testing.assert_array_equal(mug.qvel, 0)
+
+        # Moving the mug should not change the arm, gripper or button velocities.
+        env.data.qvel[:] = np.arange(1, env.model.nv + 1)
+        expected = env.data.qvel.copy()
+        expected[:6] = 0
+        env._set_obj_xyz(mug.qpos[:3].copy())
+        np.testing.assert_array_equal(env.data.qvel, expected)
 
 
 def test_reset_returns_same_obj_and_goal():
