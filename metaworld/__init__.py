@@ -419,6 +419,7 @@ def _init_each_env(
     camera_id: int | None = None,
     width: int = 480,
     height: int = 480,
+    shared_observation_bounds: tuple[npt.NDArray[Any], npt.NDArray[Any]] | None = None,
 ) -> gym.Env:
     env: gym.Env = env_cls(
         reward_function_version=reward_function_version,
@@ -433,6 +434,13 @@ def _init_each_env(
     # partially observable, so the Box from ``__init__`` still has a zero goal.
     if tasks:
         env.set_task(tasks[0])  # type: ignore[attr-defined]
+    if shared_observation_bounds is not None:
+        low, high = shared_observation_bounds
+        env.observation_space = gym.spaces.Box(  # type: ignore[attr-defined]
+            np.asarray(low),
+            np.asarray(high),
+            dtype=env.observation_space.dtype,
+        )
     if seed is not None:
         env.seed(seed)  # type: ignore
     env = gym.wrappers.TimeLimit(env, max_episode_steps or env.max_path_length)  # type: ignore
@@ -496,22 +504,45 @@ def make_mt_envs(
         else:
             default_num_tasks = 50
 
+        task_lists = [
+            (
+                env_id,
+                env_cls,
+                [task for task in benchmark.train_tasks if task.env_name == name],
+            )
+            for env_id, (name, env_cls) in enumerate(benchmark.train_classes.items())
+        ]
+        # Each task now publishes its own goal bounds. SyncVectorEnv requires
+        # every sub-environment to use the same observation space, so widen the
+        # goal slice to bounds that cover every task.
+        probes = [
+            _init_each_env(
+                env_cls=env_cls,
+                tasks=tasks,
+                seed=seed,
+                env_id=env_id,
+                num_tasks=num_tasks or default_num_tasks,
+                **kwargs,
+            )
+            for env_id, env_cls, tasks in task_lists
+        ]
+        shared_low = np.min([env.observation_space.low for env in probes], axis=0)
+        shared_high = np.max([env.observation_space.high for env in probes], axis=0)
+        for env in probes:
+            env.close()
         return vectorizer(  # type: ignore
             [
                 partial(
                     _init_each_env,
                     env_cls=env_cls,
-                    tasks=[
-                        task for task in benchmark.train_tasks if task.env_name == name
-                    ],
+                    tasks=tasks,
                     seed=seed,
                     env_id=env_id,
                     num_tasks=num_tasks or default_num_tasks,
+                    shared_observation_bounds=(shared_low, shared_high),
                     **kwargs,
                 )
-                for env_id, (name, env_cls) in enumerate(
-                    benchmark.train_classes.items()
-                )
+                for env_id, env_cls, tasks in task_lists
             ],  # type: ignore
             autoreset_mode=autoreset_mode,
         )

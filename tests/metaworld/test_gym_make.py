@@ -105,6 +105,20 @@ def test_mt1(env_name: str):
     assert not env.unwrapped._partially_observable
 
 
+def test_mt10_vector_env_uses_one_observation_space():
+    envs = gym.make_vec("Meta-World/MT10", seed=0)
+    try:
+        spaces = envs.get_attr("observation_space")
+        for space in spaces:
+            np.testing.assert_array_equal(space.low, spaces[0].low)
+            np.testing.assert_array_equal(space.high, spaces[0].high)
+        obs, _ = envs.reset()
+        assert obs.shape[0] == envs.num_envs
+        assert envs.observation_space.contains(obs)
+    finally:
+        envs.close()
+
+
 def test_mt1_observation_space_uses_the_goal_bounds():
     env = gym.make("Meta-World/MT1", env_name="drawer-open-v3", seed=0)
     obs, _ = env.reset()
