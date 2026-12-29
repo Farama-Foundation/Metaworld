@@ -12,6 +12,43 @@ def _make_env() -> gym.Env:
     return gym.make("Meta-World/MT1", env_name="reach-v3", seed=0)
 
 
+@pytest.mark.parametrize("task_select", ["pseudorandom", "random"])
+def test_checkpoint_restores_selected_goal(task_select):
+    """Between adaptation episodes, reset should reuse the goal at save time."""
+    env = metaworld.make_mt_envs("reach-v3", seed=7, task_select=task_select)
+    try:
+        env.get_wrapper_attr("toggle_sample_tasks_on_reset")(False)
+        sample = env.get_wrapper_attr("sample_tasks")
+        first, _ = sample()
+        checkpoint = env.get_checkpoint()
+        second, _ = sample()
+        assert not np.array_equal(first[-3:], second[-3:])
+
+        env.load_checkpoint([checkpoint])
+        restored, _ = env.reset()
+        np.testing.assert_array_equal(restored[-3:], first[-3:])
+        following, _ = sample()
+        np.testing.assert_array_equal(following[-3:], second[-3:])
+    finally:
+        env.close()
+
+
+@pytest.mark.parametrize("task_select", ["pseudorandom", "random"])
+def test_checkpoint_before_first_task(task_select):
+    env = metaworld.make_mt_envs("reach-v3", seed=7, task_select=task_select)
+    try:
+        env_id, checkpoint = env.get_checkpoint()
+        if task_select == "random":
+            # Older checkpoints only stored the tasks and RNG, not the selection.
+            checkpoint.pop("current_task_idx", None)
+        env.load_checkpoint([(env_id, checkpoint)])
+        assert not env.unwrapped._set_task_called
+        env.get_wrapper_attr("sample_tasks")()
+        assert env.unwrapped._set_task_called
+    finally:
+        env.close()
+
+
 @pytest.mark.parametrize(
     "wrap",
     [
