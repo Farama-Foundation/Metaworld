@@ -5,6 +5,24 @@ import numpy as np
 import metaworld
 
 
+def test_randomized_reset_observes_the_final_drawer_position():
+    env = metaworld.ALL_V3_ENVIRONMENTS_GOAL_OBSERVABLE[
+        "drawer-open-v3-goal-observable"
+    ](seed=10000)
+    try:
+        env.seeded_rand_vec = True
+        env._freeze_rand_vec = False
+        obs, _ = env.reset()
+        # The drawer moves along y, so its handle and goal share the cabinet's x.
+        cabinet_x = env.model.body("drawer").pos[0]
+        np.testing.assert_allclose(obs[[4, 22]], cabinet_x)
+        np.testing.assert_allclose(env.data.site("goal").xpos, obs[-3:])
+        next_obs, *_ = env.step(np.zeros(4))
+        np.testing.assert_allclose(next_obs[18:36], obs[:18])
+    finally:
+        env.close()
+
+
 def test_reset_returns_same_obj_and_goal():
     benchmark = metaworld.MT50()
     env_dict = benchmark.train_classes

@@ -676,6 +676,10 @@ class SawyerXYZEnv(SawyerMocapBase, EzPickle):
         self.curr_path_length = 0
         self.reset_model()
         obs, info = super().reset()
+        # reset_model can move bodies and goal sites after the last simulation step.
+        # Refresh their poses before seeding both frames of the observation.
+        mujoco.mj_fwdPosition(self.model, self.data)
+        obs[:18] = self._get_curr_obs_combined_no_goal()
         self._prev_obs = obs[:18].copy()
         obs[18:36] = self._prev_obs
         obs = obs.astype(np.float64)
