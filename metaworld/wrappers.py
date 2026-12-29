@@ -306,6 +306,7 @@ class RandomTaskSelectWrapper(gym.Wrapper):
     def _set_random_task(self):
         task_idx = self.np_random.choice(len(self.tasks))
         self.unwrapped.set_task(self.tasks[task_idx])
+        self.current_task_idx = int(task_idx)
 
     def __init__(
         self,
@@ -316,6 +317,7 @@ class RandomTaskSelectWrapper(gym.Wrapper):
         super().__init__(env)
         self.unwrapped: SawyerXYZEnv
         self.tasks = tasks
+        self.current_task_idx = -1
         self.sample_tasks_on_reset = sample_tasks_on_reset
 
     def toggle_sample_tasks_on_reset(self, on: bool):
@@ -333,6 +335,7 @@ class RandomTaskSelectWrapper(gym.Wrapper):
     def get_checkpoint(self) -> dict:
         return {
             "tasks": [_serialize_task(task) for task in self.tasks],
+            "current_task_idx": self.current_task_idx,
             "rng_state": self.np_random.bit_generator.state,
             "sample_tasks_on_reset": self.sample_tasks_on_reset,
             "env_rng_state": get_env_rng_checkpoint(self.unwrapped),
@@ -345,6 +348,10 @@ class RandomTaskSelectWrapper(gym.Wrapper):
         assert "env_rng_state" in ckpt
 
         self.tasks = [_deserialize_task(task) for task in ckpt["tasks"]]
+        # Older random-sampler checkpoints only recorded the next draw's RNG.
+        self.current_task_idx = ckpt.get("current_task_idx", -1)
+        if self.current_task_idx >= 0:
+            self.unwrapped.set_task(self.tasks[self.current_task_idx])
         self.np_random.__setstate__(ckpt["rng_state"])
         self.sample_tasks_on_reset = ckpt["sample_tasks_on_reset"]
         set_env_rng(self.unwrapped, ckpt["env_rng_state"])
@@ -408,6 +415,9 @@ class PseudoRandomTaskSelectWrapper(gym.Wrapper):
 
         self.tasks = [_deserialize_task(task) for task in ckpt["tasks"]]
         self.current_task_idx = ckpt["current_task_idx"]
+        # A reset can reuse this task without advancing the sampler.
+        if self.current_task_idx >= 0:
+            self.unwrapped.set_task(self.tasks[self.current_task_idx])
         self.sample_tasks_on_reset = ckpt["sample_tasks_on_reset"]
         set_env_rng(self.unwrapped, ckpt["env_rng_state"])
 
